@@ -10,4 +10,4 @@
 
   Do NOT put an API key here. The key stays on the backend.
 */
-window.NOOR_AI_ENDPOINT = window.NOOR_AI_ENDPOINT || '';
+window.NOOR_AI_ENDPOINT = window.NOOR_AI_ENDPOINT || 'https://noor-ai-3gub.onrender.com/';
