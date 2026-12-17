@@ -153,6 +153,84 @@ function buildSystemPrompt() {
   ].join('\n');
 }
 
+function fetchJson(urlStr, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(urlStr);
+    const mod = u.protocol === 'https:' ? https : http;
+    const req = mod.request({
+      hostname: u.hostname,
+      path: u.pathname + u.search,
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'User-Agent': 'NoorAlHuda-AI/1.0 (nooralhuda.co.uk)'
+      }
+    }, (res) => {
+      let body = '';
+      res.on('data', (c) => { body += c; if (body.length > 200000) { res.destroy(); } });
+      res.on('end', () => {
+        try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
+      });
+    });
+    req.on('error', reject);
+    req.setTimeout(timeoutMs || 4000, () => { try { req.destroy(new Error('timeout')); } catch(_){} reject(new Error('timeout')); });
+    req.end();
+  });
+}
+
+function shouldWebLookup(text) {
+  const t = (text || '').toLowerCase();
+  if (t.length < 3) return false;
+  const patterns = [
+    /\b(latest|current|today|yesterday|tomorrow|this year|202[4-9]|203\d)\b/,
+    /\b(news|price|weather|who is|who was|when is|when was|what is the date|what time|where is)\b/,
+    /\b(ramadan|eid|ashura|arbaeen|muharram|rajab|shaban|islamic date|hijri)\b.*\b(202|when|date|start|end|today)\b/,
+    /\b(search|look up|google|find out|confirm|verify)\b/,
+    /\b(how many|population|capital|born|died|history of|meaning of)\b/
+  ];
+  return patterns.some((p) => p.test(t));
+}
+
+async function webLookup(query) {
+  const q = String(query || '').trim().slice(0, 160);
+  if (!q) return '';
+  const snippets = [];
+
+  // DuckDuckGo Instant Answer (free, no key)
+  try {
+    const ddg = await fetchJson('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1&skip_disambig=1', 3500);
+    if (ddg) {
+      const abstract = (ddg.AbstractText || '').trim();
+      const heading = (ddg.Heading || '').trim();
+      const source = (ddg.AbstractSource || '').trim();
+      if (abstract) snippets.push((heading ? heading + ': ' : '') + abstract.slice(0, 500) + (source ? ' (Source: ' + source + ')' : ''));
+      if (Array.isArray(ddg.RelatedTopics)) {
+        for (const t of ddg.RelatedTopics.slice(0, 2)) {
+          if (t && typeof t.Text === 'string' && t.Text.trim()) {
+            snippets.push(t.Text.trim().slice(0, 220));
+          }
+        }
+      }
+    }
+  } catch (_) {}
+
+  // Wikipedia search summary (free, no key)
+  try {
+    const search = await fetchJson('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q) + '&format=json&utf8=1&srlimit=1&origin=*', 3500);
+    const title = search && search.query && search.query.search && search.query.search[0] && search.query.search[0].title;
+    if (title) {
+      const summary = await fetchJson('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), 3500);
+      const extract = summary && typeof summary.extract === 'string' ? summary.extract.trim() : '';
+      if (extract) snippets.push('Wikipedia (' + title + '): ' + extract.slice(0, 700));
+    }
+  } catch (_) {}
+
+  if (!snippets.length) return '';
+  const uniq = [];
+  for (const sn of snippets) { if (sn && !uniq.includes(sn)) uniq.push(sn); }
+  return uniq.slice(0, 3).join('\n');
+}
+
 function callGroq(messages) {
   const apiKey = (process.env.GROQ_API_KEY || '').trim();
   if (!apiKey) {
@@ -250,7 +328,25 @@ async function handleChat(req, res) {
   // Ensure there is a system prompt at the front.
   const system = { role: 'system', content: buildSystemPrompt() };
   const withoutSystem = finalUserMessages.filter((m) => m.role !== 'system');
-  const payloadMessages = [system, ...withoutSystem];
+
+  // Optional free web lookup (Wikipedia/DuckDuckGo) for better factual accuracy.
+  let webContext = '';
+  try {
+    const lastUser = [...withoutSystem].reverse().find((m) => m.role === 'user');
+    const queryText = lastUser ? lastUser.content : '';
+    if (shouldWebLookup(queryText)) {
+      webContext = await webLookup(queryText);
+    }
+  } catch (_) {}
+
+  const payloadMessages = [system];
+  if (webContext) {
+    payloadMessages.push({
+      role: 'system',
+      content: 'Web lookup notes (use only if relevant, do not mention these notes, and prefer the website map for website questions):\n' + webContext
+    });
+  }
+  payloadMessages.push(...withoutSystem);
 
   try {
     const reply = await callGroq(payloadMessages);
