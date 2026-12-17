@@ -1,15 +1,1170 @@
+﻿
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta http-equiv="refresh" content="0; url=https://nooralhuda.co.uk/resources">
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<title>Noor Al Huda â€” Qur'an</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&family=Parastoo:wght@400..700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary-green: #136f3c;
+  --secondary-green: #1a8049;
+  --accent-gold: #d4af37;
+  --light-gold: #f4e4a6;
+  --dark-navy: #1a202c;
+  --white: #ffffff;
+  --light-gray: #f7fafc;
+  --medium-gray: #e2e8f0;
+  --text-dark: #2d3748;
+  --text-light: #718096;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
+  color: var(--text-dark);
+  overflow-x: hidden;
+  background: var(--light-gray);
+}
+
+/* Navigation */
+.navbar {
+  position: sticky;
+  top: 0;
+  background: white;
+  border-bottom: 1px solid #eee;
+  z-index: 1000;
+}
+
+.nav-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--primary-green);
+  text-decoration: none;
+}
+
+.hamburger {
+  display: none;
+  font-size: 26px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #136f3c;
+}
+
+.hamburger.active {
+  font-size: 28px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  padding: 0 2rem 0 0;
+  list-style: none;
+  align-items: center;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.nav-links a:hover {
+  color: var(--primary-green);
+}
+
+/* Page Header */
+.page-header {
+  background: 
+    linear-gradient(135deg, rgba(19, 111, 60, 0.9) 0%, rgba(26, 128, 73, 0.8) 100%),
+    url('https://nooralhuda.co.uk/karbala.jpg') center/cover;
+  padding: 100px 0 60px;
+  text-align: center;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  margin-top: 0;
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  animation: patternMove 60s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes patternMove {
+  0% { transform: translateX(0) translateY(0); }
+  100% { transform: translateX(-30px) translateY(-30px); }
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.page-title {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  margin-bottom: 1rem;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.page-subtitle {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  opacity: 0.9;
+}
+
+.quran-quick-actions {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.quick-pill {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.quick-pill:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+.quick-pill:active { transform: translateY(0); }
+
+.continue-reading-note {
+  margin-top: 0.85rem;
+  min-height: 1.2em;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@media (max-width: 768px) {
+  .quran-quick-actions { gap: 0.55rem; margin-top: 1.2rem; }
+  .quick-pill { padding: 9px 14px; font-size: 0.84rem; }
+  .continue-reading-note { font-size: 0.82rem; padding: 0 0.5rem; }
+}
+
+/* Main Content */
+.page {
+  padding: 60px 0;
+  background: white;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* Toggle Buttons */
+.view-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.toggle-btn {
+  padding: 0.75rem 2rem;
+  border-radius: 50px;
+  border: 2px solid var(--medium-gray);
+  background: white;
+  color: var(--text-dark);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.toggle-btn:hover {
+  border-color: var(--primary-green);
+  color: var(--primary-green);
+}
+
+.toggle-btn.active {
+  background: var(--primary-green);
+  color: white;
+  border-color: var(--primary-green);
+}
+
+/* Search Bar */
+.search-wrapper {
+  max-width: 600px;
+  margin: 0 auto 3rem;
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  border: 2px solid var(--medium-gray);
+  border-radius: 50px;
+  outline: none;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.search-input:focus {
+  border-color: var(--primary-green);
+  box-shadow: 0 0 0 4px rgba(19, 111, 60, 0.1);
+}
+
+/* Grid */
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.content-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--medium-gray);
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.content-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-green), var(--accent-gold));
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.content-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--primary-green);
+}
+
+.content-card:hover::before {
+  transform: scaleX(1);
+}
+
+.content-card h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary-green);
+  margin-bottom: 0.5rem;
+  font-family: 'Amiri', serif;
+}
+
+.content-card p {
+  color: var(--text-light);
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+  line-height: 1.4;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hamburger {
+    display: block;
+  }
+  
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    padding: 1rem 1.5rem;
+    gap: 1.2rem;
+    border-top: 1px solid #eee;
+  }
+  
+  .nav-links.active {
+    display: flex;
+  }
+
+  .page-header {
+    padding: 60px 0 40px;
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .view-toggle {
+    flex-wrap: wrap;
+  }
+
+  .toggle-btn {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 769px) {
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    padding-right: 2rem;
+  }
+}
+
+/* Scroll Progress Bar */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-gold), var(--primary-green));
+  z-index: 1001;
+  transition: width 0.1s ease;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+footer {
+  margin-top: 4rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.95rem;
+  border-top: 1px solid var(--medium-gray);
+  background: white;
+}
+
+/* Dark mode */
+body.dark-mode {
+  --bg: #0f172a;
+  --text: #f9fafb;
+  --muted: #94a3b8;
+  --card: #1e293b;
+  --border: #334155;
+}
+ .navbar{
+  background:white;
+  position:relative;
+  z-index:1000;
+  border-bottom:1px solid #eee;
+}
+
+/* top row only */
+.nav-container{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:3rem 2rem;
+}
+
+/* logo */
+
+
+/* hamburger */
+.hamburger{
+  display:none;
+  font-size:26px;
+  background:none;
+  border:none;
+  cursor:pointer;
+  color: #136f3c;
+}
+
+/* LINKS (desktop) */
+.nav-links{
+  display:flex;
+  gap:2.5rem;            /* â† bigger gap like you asked */
+  padding: 2rem 2rem 2rem 2rem; /* â† space on right edge */
+  list-style:none;
+}
+
+.nav-links a{
+  text-decoration:none;
+  color:#333;
+}
+
+/* =========================
+   MOBILE
+========================= */
+@media (max-width:768px){
+
+  .hamburger{
+    display:block;
+  }
+
+  .nav-links{
+    display:none;
+    flex-direction:column;
+    width:100%;          /* â† full device width */
+    padding:1rem 1.5rem;
+    gap:1.2rem;
+    border-top:1px solid #eee;
+  }
+
+  .nav-links.active{
+    display:flex;
+  }
+}
+/* ===== DESKTOP LAYOUT ===== */
+.navbar{
+  background:white;
+  border-bottom:1px solid #eee;
+}
+
+/* make navbar behave like one row on desktop */
+@media (min-width:769px){
+
+  .navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  .nav-container{
+    padding:1rem 1.5rem;
+  }
+
+  .nav-links{
+    display:flex;
+    align-items:center;
+    gap:2.5rem;
+    padding-right:2rem; /* bigger right gap like you wanted */
+  }
+}
+/* =========================
+   NAVBAR BASE
+========================= */
+
+.navbar{
+  background:#fff;
+  border-bottom:1px solid #eee;
+}
+
+/* this is the important fix */
+.nav-container,
+.nav-links{
+  max-width:1200px;
+  margin:0 auto;
+  padding:20px 24px;
+}
+
+
+/* =========================
+   DESKTOP
+========================= */
+@media (min-width:769px){
+
+  .navbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .nav-container{
+    display:flex;
+    align-items:center;
+    gap:2rem;
+  }
+
+  .hamburger{
+    display:none;
+    color: #136f3c;
+  }
+
+  .nav-links{
+    display:flex;
+    align-items:center;
+    gap:2rem;
+  }
+}
+.navbar{
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #fff; /* important so content doesnâ€™t show through */
+}
+.hamburger{
+  font-size: 26px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* when open */
+.hamburger.active{
+  font-size: 28px;
+}
+        .footer {
+            background: var(--dark-navy);
+            color: white;
+            padding: 30px 0 30px;
+            text-align: center;
+        }
+
+        .footer p {
+            opacity: 0.8;
+        }
+        @media (min-width: 1200px) {
+  .container {
+    max-width: 1350px !important;
+  }
+}
+
+/* Mobile & Small Screen Adjustments */
+@media (max-width: 768px) {
+  /* Nav */
+  .nav-container { 
+    padding: 0 1rem; 
+    height: 60px; 
+    max-width: 100%; 
+  }
+  
+  .logo { 
+    font-size: 20px; 
+    gap: 8px; 
+  }
+  
+  .hamburger {
+    display: block !important;
+  }
+  
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: white;
+    padding: 1rem 1.5rem;
+    gap: 1.2rem;
+    border-top: 1px solid #eee;
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .nav-links.active {
+    display: flex;
+  }
+
+  /* Header */
+  .page-header {
+    padding: 60px 0 40px;
+  }
+
+  .page-title {
+    font-size: 2rem !important;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-subtitle {
+    font-size: 0.95rem !important;
+  }
+
+  /* Grid & Content Cards */
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 0 0.25rem;
+  }
+
+  .content-card {
+    padding: 1.25rem;
+    border-radius: 14px;
+  }
+
+  /* Toggles & Search */
+  .view-toggle {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .toggle-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .search-wrapper {
+    margin-bottom: 2rem;
+    padding: 0 0.5rem;
+  }
+
+  .search-input {
+    padding: 0.75rem 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  /* Spacing */
+  .container { 
+    padding: 0 1rem !important; 
+    max-width: 100% !important;
+  }
+  
+  section { 
+    border-radius: 0 !important; 
+  }
+}
+     @media (max-width: 768px) {
+  /* Reduce gap between header background image and the Surah/Juz toggle buttons */
+  .page-header {
+    padding: 40px 0 25px !important;
+  }
+
+  .view-toggle {
+    margin-bottom: 1.25rem !important;
+  }
+
+  /* Make the grid gap tighter between blocks */
+  .content-grid {
+    gap: 0.6rem !important;
+  }
+
+  /* Make individual surah/juz blocks smaller with smaller padding and text */
+  .content-card {
+    padding: 0.85rem 1rem !important;
+    border-radius: 10px !important;
+  }
+
+  .content-card h3 {
+    font-size: 1rem !important;
+    margin-bottom: 0.2rem !important;
+  }
+
+  .content-card p {
+    font-size: 0.85rem !important;
+    line-height: 1.2 !important;
+  }
+}   
+/* Header Actions & Top Buttons Layout */
+.header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+/* 3D Frosted Glass Pill Button Style */
+.btn-back-header, 
+.btn-saved-header {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15), inset 0 1px 1px 0 rgba(255, 255, 255, 0.4);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-back-header:hover, 
+.btn-saved-header:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.25), inset 0 1px 2px 0 rgba(255, 255, 255, 0.6);
+}
+
+.btn-back-header:active, 
+.btn-saved-header:active {
+  transform: translateY(0);
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+  .btn-saved-header, .btn-back-header {
+    padding: 10px 18px;
+    font-size: 0.9rem;
+  }
+  .header-actions {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+<!-- Scroll Progress Bar -->
+<div class="scroll-progress"></div>
+
+<!-- Navigation -->
+<nav class="navbar">
+
+  <div class="nav-container">
+    <a href="https://nooralhuda.co.uk/" class="logo">Noor Al Huda</a>
+    <button class="hamburger" id="hamburger">â˜°</button>
+
+</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="https://nooralhuda.co.uk/">Home</a></li>
+    <li><a href="https://nooralhuda.co.uk/resources">Resources</a></li>
+    <li><a href="https://nooralhuda.co.uk/learn">Learn More</a></li>
+    <li><a href="https://nooralhuda.co.uk/aboutus">About Us</a></li>
+  </ul>
+
+</nav>
+
+
+<section class="page-header">
+  <div class="header-content">
+    <div class="header-actions">
+      <!-- Resources Back Button on Top Left -->
+      <a href="https://nooralhuda.co.uk/resources" class="btn-back-header">&larr; Resources</a>
+      
+      <!-- Bookmarks Button on Top Right -->
+      <a href="https://nooralhuda.co.uk/quran/bookmarks" class="btn-saved-header">
+        Bookmarks
+      </a>
+    </div>
+    <h1 class="page-title" id="pageTitle">Select a Surah</h1>
+    <p class="page-subtitle">Read the Holy Quran</p>
+    <div class="quran-quick-actions">
+      <button type="button" class="quick-pill" id="continueReadingBtn">Continue reading</button>
+      <button type="button" class="quick-pill" id="randomSurahBtn">Random surah</button>
+      <a class="quick-pill quick-pill-link" href="https://nooralhuda.co.uk/ai.html">Ask Noor AI</a>
+    </div>
+    <p class="continue-reading-note" id="continueReadingNote" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- Main Content -->
+<main class="page">
+  <div class="container">
+    <!-- View Toggle -->
+    <div class="view-toggle">
+      <button class="toggle-btn active" id="surahBtn">Surah</button>
+      <button class="toggle-btn" id="juzBtn">Juz</button>
+    </div>
+
+    <div class="search-wrapper">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search...">
+    </div>
     
-    <script type="text/javascript">
-      window.location.href = "resources";
-    </script>
-    
-    <title>Redirecting...</title>
-  </head>
-  <body>
-    <p>If you are not redirected, <a href="resources">click here</a>.</p>
-  </body>
+    <div class="content-grid" id="contentGrid"></div>
+  </div>
+</main>
+
+  <footer class="footer">
+    Â(c) 2025 Noor Al Huda. All rights reserved. Illuminating the path to Islamic knowledge and spiritual growth through authentic resources
+  </footer>
+
+<script>
+// Scroll Progress Bar
+window.addEventListener('scroll', () => {
+  const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+  document.querySelector('.scroll-progress').style.width = scrolled + '%';
+});
+
+// Navbar scroll effect
+window.addEventListener('scroll', () => {
+  const navbar = document.querySelector('.navbar');
+  if (window.scrollY > 100) {
+    navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
+  } else {
+    navbar.style.boxShadow = 'none';
+  }
+});
+
+// Hamburger Menu
+const hamburger = document.getElementById('hamburger');
+const navLinks = document.getElementById('navLinks');
+
+if (hamburger) {
+  hamburger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navLinks.classList.toggle('active');
+    hamburger.classList.toggle('active');
+    hamburger.textContent = navLinks.classList.contains('active') ? 'âœ•' : 'â˜°';
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!navLinks.contains(e.target) && !hamburger.contains(e.target)) {
+      navLinks.classList.remove('active');
+      hamburger.classList.remove('active');
+      hamburger.textContent = 'â˜°';
+    }
+  });
+
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('active');
+      hamburger.classList.remove('active');
+      hamburger.textContent = 'â˜°';
+    });
+  });
+}
+
+// Surah Data
+const surahs = [
+  { number: 1, trans: "Al-Fatiha", ar: "Ø§Ù„ÙØ§ØªØ­Ø(c)", en: "The Opening" },
+  { number: 2, trans: "Al-Baqarah", ar: "Ø§Ù„Ø¨Ù‚Ø±Ø(c)", en: "The Cow" },
+  { number: 3, trans: "Aal-E-Imran", ar: "Ø¢Ù„ Ø¹Ù…Ø±Ø§Ù†", en: "Family of Imran" },
+  { number: 4, trans: "An-Nisa", ar: "Ø§Ù„Ù†Ø³Ø§Ø¡", en: "The Women" },
+  { number: 5, trans: "Al-Ma'idah", ar: "Ø§Ù„Ù…Ø§Ø¦Ø¯Ø(c)", en: "The Table Spread" },
+  { number: 6, trans: "Al-An'am", ar: "Ø§Ù„Ø£Ù†Ø¹Ø§Ù…", en: "The Cattle" },
+  { number: 7, trans: "Al-A'raf", ar: "Ø§Ù„Ø£Ø¹Ø±Ø§Ù", en: "The Heights" },
+  { number: 8, trans: "Al-Anfal", ar: "Ø§Ù„Ø£Ù†ÙØ§Ù„", en: "The Spoils of War" },
+  { number: 9, trans: "At-Tawbah", ar: "Ø§Ù„ØªÙˆØ¨Ø(c)", en: "The Repentance" },
+  { number: 10, trans: "Yunus", ar: "ÙŠÙˆÙ†Ø³", en: "Jonah" },
+  { number: 11, trans: "Hud", ar: "Ù‡ÙˆØ¯", en: "Hud" },
+  { number: 12, trans: "Yusuf", ar: "ÙŠÙˆØ³Ù", en: "Joseph" },
+  { number: 13, trans: "Ar-Ra'd", ar: "Ø§Ù„Ø±Ø¹Ø¯", en: "The Thunder" },
+  { number: 14, trans: "Ibrahim", ar: "Ø§Ø¨Ø±Ø§Ù‡ÙŠÙ…", en: "Abraham" },
+  { number: 15, trans: "Al-Hijr", ar: "Ø§Ù„Ø­Ø¬Ø±", en: "The Rocky Tract" },
+  { number: 16, trans: "An-Nahl", ar: "Ø§Ù„Ù†Ø­Ù„", en: "The Bee" },
+  { number: 17, trans: "Al-Isra", ar: "Ø§Ù„Ø¥Ø³Ø±Ø§Ø¡", en: "The Night Journey" },
+  { number: 18, trans: "Al-Kahf", ar: "Ø§Ù„ÙƒÙ‡Ù", en: "The Cave" },
+  { number: 19, trans: "Maryam", ar: "Ù…Ø±ÙŠÙ…", en: "Mary" },
+  { number: 20, trans: "Ta-Ha", ar: "Ø·Ù‡", en: "Ta-Ha" },
+  { number: 21, trans: "Al-Anbiya", ar: "Ø§Ù„Ø£Ù†Ø¨ÙŠØ§Ø¡", en: "The Prophets" },
+  { number: 22, trans: "Al-Hajj", ar: "Ø§Ù„Ø­Ø¬", en: "The Pilgrimage" },
+  { number: 23, trans: "Al-Mu'minun", ar: "Ø§Ù„Ù…Ø¤Ù…Ù†ÙˆÙ†", en: "The Believers" },
+  { number: 24, trans: "An-Nur", ar: "Ø§Ù„Ù†ÙˆØ±", en: "The Light" },
+  { number: 25, trans: "Al-Furqan", ar: "Ø§Ù„ÙØ±Ù‚Ø§Ù†", en: "The Criterion" },
+  { number: 26, trans: "Ash-Shu'ara", ar: "Ø§Ù„Ø´Ø¹Ø±Ø§Ø¡", en: "The Poets" },
+  { number: 27, trans: "An-Naml", ar: "Ø§Ù„Ù†Ù…Ù„", en: "The Ant" },
+  { number: 28, trans: "Al-Qasas", ar: "Ø§Ù„Ù‚ØµØµ", en: "The Stories" },
+  { number: 29, trans: "Al-Ankabut", ar: "Ø§Ù„Ø¹Ù†ÙƒØ¨ÙˆØª", en: "The Spider" },
+  { number: 30, trans: "Ar-Rum", ar: "Ø§Ù„Ø±ÙˆÙ…", en: "The Romans" },
+  { number: 31, trans: "Luqman", ar: "Ù„Ù‚Ù…Ø§Ù†", en: "Luqman" },
+  { number: 32, trans: "As-Sajda", ar: "Ø§Ù„Ø³Ø¬Ø¯Ø(c)", en: "The Prostration" },
+  { number: 33, trans: "Al-Ahzab", ar: "Ø§Ù„Ø£Ø­Ø²Ø§Ø¨", en: "The Combined Forces" },
+  { number: 34, trans: "Saba", ar: "Ø³Ø¨Ø£", en: "Sheba" },
+  { number: 35, trans: "Fatir", ar: "ÙØ§Ø·Ø±", en: "The Originator" },
+  { number: 36, trans: "Ya-Sin", ar: "ÙŠØ³", en: "Ya-Sin" },
+  { number: 37, trans: "As-Saffat", ar: "Ø§Ù„ØµØ§ÙØ§Øª", en: "Those who set the Ranks" },
+  { number: 38, trans: "Sad", ar: "Øµ", en: "The Letter Sad" },
+  { number: 39, trans: "Az-Zumar", ar: "Ø§Ù„Ø²Ù…Ø±", en: "The Troops" },
+  { number: 40, trans: "Ghafir", ar: "ØºØ§ÙØ±", en: "The Forgiver" },
+  { number: 41, trans: "Fussilat", ar: "ÙØµÙ„Øª", en: "Explained in Detail" },
+  { number: 42, trans: "Ash-Shura", ar: "Ø§Ù„Ø´ÙˆØ±Ù‰", en: "The Consultation" },
+  { number: 43, trans: "Az-Zukhruf", ar: "Ø§Ù„Ø²Ø®Ø±Ù", en: "The Ornaments of Gold" },
+  { number: 44, trans: "Ad-Dukhan", ar: "Ø§Ù„Ø¯Ø®Ø§Ù†", en: "The Smoke" },
+  { number: 45, trans: "Al-Jathiya", ar: "Ø§Ù„Ø¬Ø§Ø«ÙŠØ(c)", en: "The Crouching" },
+  { number: 46, trans: "Al-Ahqaf", ar: "Ø§Ù„Ø£Ø­Ù‚Ø§Ù", en: "The Wind-Curved Sandhills" },
+  { number: 47, trans: "Muhammad", ar: "Ù…Ø­Ù…Ø¯", en: "Muhammad" },
+  { number: 48, trans: "Al-Fath", ar: "Ø§Ù„ÙØªØ­", en: "The Victory" },
+  { number: 49, trans: "Al-Hujurat", ar: "Ø§Ù„Ø­Ø¬Ø±Ø§Øª", en: "The Dwellings" },
+  { number: 50, trans: "Qaf", ar: "Ù‚", en: "The Letter Qaf" },
+  { number: 51, trans: "Adh-Dhariyat", ar: "Ø§Ù„Ø°Ø§Ø±ÙŠØ§Øª", en: "The Winnowing Winds" },
+  { number: 52, trans: "At-Tur", ar: "Ø§Ù„Ø·ÙˆØ±", en: "The Mount" },
+  { number: 53, trans: "An-Najm", ar: "Ø§Ù„Ù†Ø¬Ù…", en: "The Star" },
+  { number: 54, trans: "Al-Qamar", ar: "Ø§Ù„Ù‚Ù…Ø±", en: "The Moon" },
+  { number: 55, trans: "Ar-Rahman", ar: "Ø§Ù„Ø±Ø­Ù…Ù†", en: "The Beneficent" },
+  { number: 56, trans: "Al-Waqi'a", ar: "Ø§Ù„ÙˆØ§Ù‚Ø¹Ø(c)", en: "The Inevitable" },
+  { number: 57, trans: "Al-Hadid", ar: "Ø§Ù„Ø­Ø¯ÙŠØ¯", en: "The Iron" },
+  { number: 58, trans: "Al-Mujadila", ar: "Ø§Ù„Ù…Ø¬Ø§Ø¯Ù„Ø(c)", en: "The Pleading Woman" },
+  { number: 59, trans: "Al-Hashr", ar: "Ø§Ù„Ø­Ø´Ø±", en: "The Exile" },
+  { number: 60, trans: "Al-Mumtahina", ar: "Ø§Ù„Ù…Ù…ØªØ­Ù†Ø(c)", en: "She that is to be examined" },
+  { number: 61, trans: "As-Saff", ar: "Ø§Ù„ØµÙ", en: "The Ranks" },
+  { number: 62, trans: "Al-Jumu'a", ar: "Ø§Ù„Ø¬Ù…Ø¹Ø(c)", en: "The Congregation, Friday" },
+  { number: 63, trans: "Al-Munafiqun", ar: "Ø§Ù„Ù…Ù†Ø§ÙÙ‚ÙˆÙ†", en: "The Hypocrites" },
+  { number: 64, trans: "At-Taghabun", ar: "Ø§Ù„ØªØºØ§Ø¨Ù†", en: "The Mutual Disillusion" },
+  { number: 65, trans: "At-Talaq", ar: "Ø§Ù„Ø·Ù„Ø§Ù‚", en: "The Divorce" },
+  { number: 66, trans: "At-Tahrim", ar: "Ø§Ù„ØªØ­Ø±ÙŠÙ…", en: "The Prohibition" },
+  { number: 67, trans: "Al-Mulk", ar: "Ø§Ù„Ù…Ù„Ùƒ", en: "The Sovereignty" },
+  { number: 68, trans: "Al-Qalam", ar: "Ø§Ù„Ù‚Ù„Ù…", en: "The Pen" },
+  { number: 69, trans: "Al-Haaqqa", ar: "Ø§Ù„Ø­Ø§Ù‚Ø(c)", en: "The Reality" },
+  { number: 70, trans: "Al-Ma'arij", ar: "Ø§Ù„Ù…Ø¹Ø§Ø±Ø¬", en: "The Ascending Stairways" },
+  { number: 71, trans: "Nuh", ar: "Ù†ÙˆØ­", en: "Noah" },
+  { number: 72, trans: "Al-Jinn", ar: "Ø§Ù„Ø¬Ù†", en: "The Jinn" },
+  { number: 73, trans: "Al-Muzzammil", ar: "Ø§Ù„Ù…Ø²Ù…Ù„", en: "The Enshrouded One" },
+  { number: 74, trans: "Al-Muddathir", ar: "Ø§Ù„Ù…Ø¯Ø«Ø±", en: "The Cloaked One" },
+  { number: 75, trans: "Al-Qiyama", ar: "Ø§Ù„Ù‚ÙŠØ§Ù…Ø(c)", en: "The Resurrection" },
+  { number: 76, trans: "Al-Insan", ar: "Ø§Ù„Ø§Ù†Ø³Ø§Ù†", en: "The Man" },
+  { number: 77, trans: "Al-Mursalat", ar: "Ø§Ù„Ù…Ø±Ø³Ù„Ø§Øª", en: "The Emissaries" },
+  { number: 78, trans: "An-Naba", ar: "Ø§Ù„Ù†Ø¨Ø£", en: "The Tidings" },
+  { number: 79, trans: "An-Nazi'at", ar: "Ø§Ù„Ù†Ø§Ø²Ø¹Ø§Øª", en: "Those who drag forth" },
+  { number: 80, trans: "Abasa", ar: "Ø¹Ø¨Ø³", en: "He Frowned" },
+  { number: 81, trans: "At-Takwir", ar: "Ø§Ù„ØªÙƒÙˆÙŠØ±", en: "The Overthrowing" },
+  { number: 82, trans: "Al-Infitar", ar: "Ø§Ù„Ø¥Ù†ÙØ·Ø§Ø±", en: "The Cleaving" },
+  { number: 83, trans: "Al-Mutaffifin", ar: "Ø§Ù„Ù…Ø·ÙÙÙŠÙ†", en: "The Defrauding" },
+  { number: 84, trans: "Al-Inshiqaq", ar: "Ø§Ù„Ø¥Ù†Ø´Ù‚Ø§Ù‚", en: "The Sundering" },
+  { number: 85, trans: "Al-Burooj", ar: "Ø§Ù„Ø¨Ø±ÙˆØ¬", en: "The Mansions of the Stars" },
+  { number: 86, trans: "At-Tariq", ar: "Ø§Ù„Ø·Ø§Ø±Ù‚", en: "The Nightcomer" },
+  { number: 87, trans: "Al-A'la", ar: "Ø§Ù„Ø£Ø¹Ù„Ù‰", en: "The Most High" },
+  { number: 88, trans: "Al-Ghashiya", ar: "Ø§Ù„ØºØ§Ø´ÙŠØ(c)", en: "The Overwhelming" },
+  { number: 89, trans: "Al-Fajr", ar: "Ø§Ù„ÙØ¬Ø±", en: "The Dawn" },
+  { number: 90, trans: "Al-Balad", ar: "Ø§Ù„Ø¨Ù„Ø¯", en: "The City" },
+  { number: 91, trans: "Ash-Shams", ar: "Ø§Ù„Ø´Ù…Ø³", en: "The Sun" },
+  { number: 92, trans: "Al-Layl", ar: "Ø§Ù„Ù„ÙŠÙ„", en: "The Night" },
+  { number: 93, trans: "Ad-Duha", ar: "Ø§Ù„Ø¶Ø­Ù‰", en: "The Morning Hours" },
+  { number: 94, trans: "Ash-Sharh", ar: "Ø§Ù„Ø´Ø±Ø­", en: "The Relief" },
+  { number: 95, trans: "At-Tin", ar: "Ø§Ù„ØªÙŠÙ†", en: "The Fig" },
+  { number: 96, trans: "Al-Alaq", ar: "Ø§Ù„Ø¹Ù„Ù‚", en: "The Clot" },
+  { number: 97, trans: "Al-Qadr", ar: "Ø§Ù„Ù‚Ø¯Ø±", en: "The Power" },
+  { number: 98, trans: "Al-Bayyina", ar: "Ø§Ù„Ø¨ÙŠÙ†Ø(c)", en: "The Clear Proof" },
+  { number: 99, trans: "Az-Zalzala", ar: "Ø§Ù„Ø²Ù„Ø²Ù„Ø(c)", en: "The Earthquake" },
+  { number: 100, trans: "Al-Adiyat", ar: "Ø§Ù„Ø¹Ø§Ø¯ÙŠØ§Øª", en: "The Courser" },
+  { number: 101, trans: "Al-Qari'a", ar: "Ø§Ù„Ù‚Ø§Ø±Ø¹Ø(c)", en: "The Calamity" },
+  { number: 102, trans: "At-Takathur", ar: "Ø§Ù„ØªÙƒØ§Ø«Ø±", en: "The Rivalry in World Increase" },
+  { number: 103, trans: "Al-Asr", ar: "Ø§Ù„Ø¹ØµØ±", en: "The Declining Day" },
+  { number: 104, trans: "Al-Humaza", ar: "Ø§Ù„Ù‡Ù…Ø²Ø(c)", en: "The Traducer" },
+  { number: 105, trans: "Al-Fil", ar: "Ø§Ù„ÙÙŠÙ„", en: "The Elephant" },
+  { number: 106, trans: "Quraysh", ar: "Ù‚Ø±ÙŠØ´", en: "Quraysh" },
+  { number: 107, trans: "Al-Ma'un", ar: "Ø§Ù„Ù…Ø§Ø¹ÙˆÙ†", en: "The Small Kindnesses" },
+  { number: 108, trans: "Al-Kawthar", ar: "Ø§Ù„ÙƒÙˆØ«Ø±", en: "The Abundance" },
+  { number: 109, trans: "Al-Kafirun", ar: "Ø§Ù„ÙƒØ§ÙØ±ÙˆÙ†", en: "The Disbelievers" },
+  { number: 110, trans: "An-Nasr", ar: "Ø§Ù„Ù†ØµØ±", en: "The Divine Support" },
+  { number: 111, trans: "Al-Masad", ar: "Ø§Ù„Ù…Ø³Ø¯", en: "The Palm Fiber" },
+  { number: 112, trans: "Al-Ikhlas", ar: "Ø§Ù„Ø¥Ø®Ù„Ø§Øµ", en: "The Sincerity" },
+  { number: 113, trans: "Al-Falaq", ar: "Ø§Ù„ÙÙ„Ù‚", en: "The Daybreak" },
+  { number: 114, trans: "An-Nas", ar: "Ø§Ù„Ù†Ø§Ø³", en: "Mankind" }
+];
+// Juz Data (30 Juz)
+const juzData = [
+  { number: 1, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø£ÙˆÙ„", en: "Juz 1" },
+  { number: 2, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù†ÙŠ", en: "Juz 2" },
+  { number: 3, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù„Ø«", en: "Juz 3" },
+  { number: 4, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø±Ø§Ø¨Ø¹", en: "Juz 4" },
+  { number: 5, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø®Ø§Ù…Ø³", en: "Juz 5" },
+  { number: 6, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø³Ø§Ø¯Ø³", en: "Juz 6" },
+  { number: 7, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø³Ø§Ø¨Ø¹", en: "Juz 7" },
+  { number: 8, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù…Ù†", en: "Juz 8" },
+  { number: 9, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„ØªØ§Ø³Ø¹", en: "Juz 9" },
+  { number: 10, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø¹Ø§Ø´Ø±", en: "Juz 10" },
+  { number: 11, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø­Ø§Ø¯ÙŠ Ø¹Ø´Ø±", en: "Juz 11" },
+  { number: 12, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù†ÙŠ Ø¹Ø´Ø±", en: "Juz 12" },
+  { number: 13, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù„Ø« Ø¹Ø´Ø±", en: "Juz 13" },
+  { number: 14, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø±Ø§Ø¨Ø¹ Ø¹Ø´Ø±", en: "Juz 14" },
+  { number: 15, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø®Ø§Ù…Ø³ Ø¹Ø´Ø±", en: "Juz 15" },
+  { number: 16, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø³Ø§Ø¯Ø³ Ø¹Ø´Ø±", en: "Juz 16" },
+  { number: 17, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø³Ø§Ø¨Ø¹ Ø¹Ø´Ø±", en: "Juz 17" },
+  { number: 18, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù…Ù† Ø¹Ø´Ø±", en: "Juz 18" },
+  { number: 19, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„ØªØ§Ø³Ø¹ Ø¹Ø´Ø±", en: "Juz 19" },
+  { number: 20, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 20" },
+  { number: 21, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø­Ø§Ø¯ÙŠ ÙˆØ§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 21" },
+  { number: 22, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù†ÙŠ ÙˆØ§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 22" },
+  { number: 23, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù„Ø« ÙˆØ§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 23" },
+  { number: 24, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø±Ø§Ø¨Ø¹ ÙˆØ§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 24" },
+  { number: 25, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø®Ø§Ù…Ø³ ÙˆØ§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 25" },
+  { number: 26, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø³Ø§Ø¯Ø³ ÙˆØ§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 26" },
+  { number: 27, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø³Ø§Ø¨Ø¹ ÙˆØ§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 27" },
+  { number: 28, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ø§Ù…Ù† ÙˆØ§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 28" },
+  { number: 29, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„ØªØ§Ø³Ø¹ ÙˆØ§Ù„Ø¹Ø´Ø±ÙˆÙ†", en: "Juz 29" },
+  { number: 30, ar: "Ø§Ù„Ø¬Ø²Ø¡ Ø§Ù„Ø«Ù„Ø§Ø«ÙˆÙ†", en: "Juz 30" }
+];
+
+// State
+let currentView = 'surah'; // 'surah' or 'juz'
+
+// Elements
+const grid = document.getElementById('contentGrid');
+const searchInput = document.getElementById('searchInput');
+const surahBtn = document.getElementById('surahBtn');
+const juzBtn = document.getElementById('juzBtn');
+const pageTitle = document.getElementById('pageTitle');
+
+// Render Surahs
+function renderSurahs() {
+  grid.innerHTML = '';
+  surahs.forEach(surah => {
+    const card = document.createElement('div');
+    card.className = 'content-card';
+    card.innerHTML = `
+      <h3>${surah.number}. ${surah.ar}</h3>
+      <p style="font-size: 1.1rem; font-weight: 600;">${surah.trans}</p>
+      <p style="font-size: 0.85rem; opacity: 0.7;">${surah.en}</p>
+    `;
+    card.addEventListener('click', () => {
+      window.location.href = `./#${surah.number}`;
+    });
+    grid.appendChild(card);
+  });
+}
+
+// Render Juz
+function renderJuz() {
+  grid.innerHTML = '';
+  juzData.forEach(juz => {
+    const card = document.createElement('div');
+    card.className = 'content-card';
+    card.innerHTML = `
+      <h3>${juz.ar}</h3>
+      <p style="font-size: 1.1rem; font-weight: 600;">${juz.en}</p>
+    `;
+    card.addEventListener('click', () => {
+      window.location.href = `./?${juz.number}`;
+    });
+    grid.appendChild(card);
+  });
+}
+
+// Toggle View
+surahBtn.addEventListener('click', () => {
+  currentView = 'surah';
+  surahBtn.classList.add('active');
+  juzBtn.classList.remove('active');
+  pageTitle.textContent = 'Select a Surah';
+  searchInput.placeholder = 'Search Surah...';
+  renderSurahs();
+});
+
+juzBtn.addEventListener('click', () => {
+  currentView = 'juz';
+  juzBtn.classList.add('active');
+  surahBtn.classList.remove('active');
+  pageTitle.textContent = 'Select a Juz';
+  searchInput.placeholder = 'Search Juz...';
+  renderJuz();
+});
+
+// Search functionality
+searchInput.addEventListener('input', (e) => {
+  const query = e.target.value.toLowerCase().trim();
+  const cards = grid.getElementsByClassName('content-card');
+  
+  Array.from(cards).forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = text.includes(query) ? '' : 'none';
+  });
+});
+
+function getLastRead() {
+  try { return JSON.parse(localStorage.getItem('noorLastRead') || 'null'); } catch { return null; }
+}
+
+function updateContinueReading() {
+  const btn = document.getElementById('continueReadingBtn');
+  const note = document.getElementById('continueReadingNote');
+  const last = getLastRead();
+  if (!last) {
+    btn.textContent = 'Continue reading';
+    note.textContent = 'Your last read ayah will appear here after you open a surah.';
+    btn.dataset.href = '';
+    return;
+  }
+  if (last.type === 'juz') {
+    btn.textContent = 'Continue reading: Juz ' + last.id;
+    note.textContent = 'Pick up where you left off.';
+    btn.dataset.href = 'https://nooralhuda.co.uk/quran/index.html?' + encodeURIComponent(last.id);
+    return;
+  }
+  const surah = surahs.find(s => s.number === Number(last.id));
+  const label = surah ? ('Surah ' + surah.number + ' - ' + surah.trans) : ('Surah ' + last.id);
+  btn.textContent = 'Continue reading: ' + label;
+  note.textContent = 'Pick up where you left off.';
+  btn.dataset.href = 'https://nooralhuda.co.uk/quran/index.html#' + encodeURIComponent(last.id);
+}
+
+const continueBtn = document.getElementById('continueReadingBtn');
+if (continueBtn) {
+  continueBtn.addEventListener('click', () => {
+    const href = continueBtn.dataset.href;
+    if (href) { window.location.href = href; return; }
+    const first = document.querySelector('.content-card');
+    if (first) first.click();
+  });
+}
+
+const randomBtn = document.getElementById('randomSurahBtn');
+if (randomBtn) {
+  randomBtn.addEventListener('click', () => {
+    const n = Math.floor(Math.random() * 114) + 1;
+    window.location.href = 'https://nooralhuda.co.uk/quran/index.html#' + n;
+  });
+}
+
+updateContinueReading();
+
+// Initial render
+renderSurahs();
+
+// Theme support
+function applyThemeClass(isDark) {
+  if (isDark) {
+    document.body.classList.add('dark');
+    document.body.classList.add('dark-mode');
+  } else {
+    document.body.classList.remove('dark');
+    document.body.classList.remove('dark-mode');
+  }
+}
+
+const savedTheme = localStorage.getItem('theme');
+applyThemeClass(savedTheme === 'dark');
+</script>
+</body>
 </html>
+
+

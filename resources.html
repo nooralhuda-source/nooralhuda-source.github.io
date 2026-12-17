@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -253,11 +253,11 @@
         }
 
         /* Card Icons */
-        .card:nth-child(1) h4::before { content: '📚'; }
-        .card:nth-child(2) h4::before { content: '🤲'; }
-        .card:nth-child(3) h4::before { content: '📅'; }
-        .card:nth-child(4) h4::before { content: '🤖'; }
-        .card:nth-child(5) h4::before { content: '🎵'; }
+        .card:nth-child(1) h4::before { content: 'ðŸ“š'; }
+        .card:nth-child(2) h4::before { content: 'ðŸ¤²'; }
+        .card:nth-child(3) h4::before { content: 'ðŸ“…'; }
+        .card:nth-child(4) h4::before { content: 'ðŸ¤–'; }
+        .card:nth-child(5) h4::before { content: 'ðŸŽµ'; }
         .card:nth-child(6) h4::before { content: ''; }
 
         .card p {
@@ -273,7 +273,7 @@
 
         /* External link indicator */
         .card[onclick*="https://"]::after {
-            content: '↗';
+            content: 'â†—';
             position: absolute;
             top: 1.5rem;
             right: 1.5rem;
@@ -400,8 +400,8 @@
 /* LINKS (desktop) */
 .nav-links{
   display:flex;
-  gap:2.5rem;            /* ← bigger gap like you asked */
-  padding:0 2rem 1rem 2rem; /* ← space on right edge */
+  gap:2.5rem;            /* â† bigger gap like you asked */
+  padding:0 2rem 1rem 2rem; /* â† space on right edge */
   list-style:none;
 }
 
@@ -422,7 +422,7 @@
   .nav-links{
     display:none;
     flex-direction:column;
-    width:100%;          /* ← full device width */
+    width:100%;          /* â† full device width */
     padding:1rem 1.5rem;
     gap:1.2rem;
     border-top:1px solid #eee;
@@ -508,7 +508,7 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: #fff; /* important so content doesn’t show through */
+  background: #fff; /* important so content doesnâ€™t show through */
 }
 .hamburger{
   font-size: 26px;
@@ -745,7 +745,7 @@
 
   <div class="nav-container">
     <a href="index" class="logo">Noor Al Huda</a>
-    <button class="hamburger" id="hamburger">☰</button>
+    <button class="hamburger" id="hamburger">â˜°</button>
 
 </div>
   <ul class="nav-links" id="navLinks">
@@ -772,6 +772,10 @@
                 <article class="card" onclick="location.href='quran/home'">
                     <h4>Quran</h4>
                     <p>Read the Quran, explore available translations, and listen to recitations.</p>
+                </article>
+                <article class="card" onclick="location.href='ai.html'">
+                    <h4>Noor AI</h4>
+                    <p>Ask questions about the Quran, hadith, duas, and how to use Noor Al Huda.</p>
                 </article>
                 <article class="card" onclick="location.href='hadiths-home'">
                     <h4>Hadiths</h4>
@@ -828,7 +832,7 @@ burger.addEventListener('click', (e) => {
   burger.classList.toggle('active');
 
   // change icon
-  burger.textContent = nav.classList.contains('active') ? '✕' : '☰';
+  burger.textContent = nav.classList.contains('active') ? 'âœ•' : 'â˜°';
 });
 
 // click anywhere outside closes menu
@@ -836,7 +840,7 @@ document.addEventListener('click', (e) => {
   if (!nav.contains(e.target) && !burger.contains(e.target)) {
     nav.classList.remove('active');
     burger.classList.remove('active');
-    burger.textContent = '☰';
+    burger.textContent = 'â˜°';
   }
 });
 
@@ -845,7 +849,7 @@ nav.querySelectorAll('a').forEach(link => {
   link.addEventListener('click', () => {
     nav.classList.remove('active');
     burger.classList.remove('active');
-    burger.textContent = '☰';
+    burger.textContent = 'â˜°';
   });
 });
         // Scroll Progress Bar
@@ -892,6 +896,8 @@ nav.querySelectorAll('a').forEach(link => {
     </script>
 </body>
 </html>
+
+
 
 
 
