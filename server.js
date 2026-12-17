@@ -179,16 +179,45 @@ function fetchJson(urlStr, timeoutMs) {
 }
 
 function shouldWebLookup(text) {
-  const t = (text || '').toLowerCase();
+  const t = (text || '').toLowerCase().trim();
   if (t.length < 3) return false;
   const patterns = [
     /\b(latest|current|today|yesterday|tomorrow|this year|202[4-9]|203\d)\b/,
     /\b(news|price|weather|who is|who was|when is|when was|what is the date|what time|where is)\b/,
     /\b(ramadan|eid|ashura|arbaeen|muharram|rajab|shaban|islamic date|hijri)\b.*\b(202|when|date|start|end|today)\b/,
-    /\b(search|look up|google|find out|confirm|verify)\b/,
-    /\b(how many|population|capital|born|died|history of|meaning of)\b/
+    /\b(search|look up|google|find out|confirm|verify|source|reference)\b/,
+    /\b(how many|population|capital|born|died|history of|meaning of|definition of|explain)\b/,
+    /\b(what happened|when did|where did|which country|which city)\b/
   ];
-  return patterns.some((p) => p.test(t));
+  if (patterns.some((p) => p.test(t))) return true;
+  // For normal questions, do a quick free lookup (Wikipedia/DuckDuckGo) to improve accuracy.
+  if (t.length > 12 && /[?]/.test(t)) return true;
+  if (t.length > 18 && /^(who|what|when|where|why|how|which|is|are|can|did|does|do)\b/.test(t)) return true;
+  return false;
+}
+
+async function googleLookup(query) {
+  const key = (process.env.GOOGLE_API_KEY || '').trim();
+  const cx = (process.env.GOOGLE_CSE_ID || process.env.GOOGLE_CX || '').trim();
+  if (!key || !cx) return [];
+  try {
+    const url = 'https://www.googleapis.com/customsearch/v1?key=' + encodeURIComponent(key)
+      + '&cx=' + encodeURIComponent(cx)
+      + '&q=' + encodeURIComponent(query)
+      + '&num=3&safe=active';
+    const data = await fetchJson(url, 5000);
+    const items = data && Array.isArray(data.items) ? data.items : [];
+    return items.map((it) => {
+      const title = (it.title || '').trim();
+      const snippet = (it.snippet || '').replace(/\s+/g, ' ').trim();
+      const link = (it.link || '').trim();
+      if (!snippet && !title) return '';
+      return (title ? title + ': ' : '') + snippet.slice(0, 280) + (link ? ' (' + link + ')' : '');
+    }).filter(Boolean).slice(0, 3);
+  } catch (e) {
+    console.error('[AI] Google lookup failed:', e.message || e);
+    return [];
+  }
 }
 
 async function webLookup(query) {
@@ -196,7 +225,13 @@ async function webLookup(query) {
   if (!q) return '';
   const snippets = [];
 
-  // DuckDuckGo Instant Answer (free, no key)
+  // Google Programmable Search (best accuracy when configured)
+  try {
+    const g = await googleLookup(q);
+    for (const item of g) snippets.push(item);
+  } catch (_) {}
+
+  // DuckDuckGo Instant Answer (free fallback, no key)
   try {
     const ddg = await fetchJson('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1&skip_disambig=1', 3500);
     if (ddg) {
@@ -214,7 +249,7 @@ async function webLookup(query) {
     }
   } catch (_) {}
 
-  // Wikipedia search summary (free, no key)
+  // Wikipedia summary (free fallback, no key)
   try {
     const search = await fetchJson('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q) + '&format=json&utf8=1&srlimit=1&origin=*', 3500);
     const title = search && search.query && search.query.search && search.query.search[0] && search.query.search[0].title;
@@ -228,7 +263,7 @@ async function webLookup(query) {
   if (!snippets.length) return '';
   const uniq = [];
   for (const sn of snippets) { if (sn && !uniq.includes(sn)) uniq.push(sn); }
-  return uniq.slice(0, 3).join('\n');
+  return uniq.slice(0, 4).join('\n');
 }
 
 function callGroq(messages) {
