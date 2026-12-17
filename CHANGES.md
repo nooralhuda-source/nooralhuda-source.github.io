@@ -9,10 +9,12 @@ These are the files changed or added for the Noor AI backend and GitHub deployme
   - Added the Noor AI drawer/panel and styling.
   - Made the AI frontend call a configurable backend endpoint.
   - Made header controls fit better on phones.
+  - Cleans Markdown tables, bold marks, and odd quote/dash characters from AI replies.
 
 - `js/app.js`
   - Backend AI is now tried first before the old local/configured-provider fallback.
   - Added configurable endpoint support.
+  - Cleans Markdown tables, bold marks, and odd quote/dash characters from AI replies.
 
 - `hadithfinder.html`
   - Loads `js/ai-config.js` before `app.js`.
