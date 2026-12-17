@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: noor-ai
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false

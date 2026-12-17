@@ -1,0 +1,306 @@
+const http = require('http');
+const https = require('https');
+const fs = require('fs');
+const path = require('path');
+const { URL } = require('url');
+
+// Lightweight .env loader (no dependency) for local development.
+function loadEnvFile(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return;
+    const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq === -1) continue;
+      const key = trimmed.slice(0, eq).trim();
+      let value = trimmed.slice(eq + 1).trim();
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+        value = value.slice(1, -1);
+      }
+      if (!(key in process.env)) process.env[key] = value;
+    }
+  } catch (_) {
+    // Ignore .env parsing errors; env vars can still be provided by the host.
+  }
+}
+
+loadEnvFile(path.join(__dirname, '.env'));
+
+const PORT = parseInt(process.env.PORT || '3000', 10);
+const ROOT = __dirname;
+const MAX_BODY_BYTES = 100 * 1024; // 100KB
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8'
+};
+
+function sendJson(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    'Cache-Control': 'no-store'
+  });
+  res.end(body);
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        reject(new Error('Request body too large'));
+        req.destroy();
+        return;
+      }
+      data += chunk.toString('utf8');
+    });
+    req.on('end', () => resolve(data));
+    req.on('error', reject);
+  });
+}
+
+function normalizeMessages(rawMessages) {
+  if (!Array.isArray(rawMessages)) return null;
+  const cleaned = [];
+  for (const m of rawMessages) {
+    if (!m || typeof m !== 'object') continue;
+    const role = m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user';
+    const content = typeof m.content === 'string' ? m.content.trim() : '';
+    if (!content) continue;
+    cleaned.push({ role, content: content.slice(0, 4000) });
+  }
+  // Keep only the most recent messages to control cost/latency.
+  const trimmed = cleaned.slice(-12);
+  return trimmed.length ? trimmed : null;
+}
+
+function buildSystemPrompt() {
+  return [
+    'You are Noor AI, a respectful assistant on the Noor Al Huda website (nooralhuda.co.uk).',
+    'The website provides the Quran, Shia hadith collections, and duas for the cause of Allah (swt).',
+    'Tone: calm, clear, modest, and helpful. No emojis. No slang.',
+    'Do not claim to be a marja or give definitive religious rulings. For fiqh/rulings, advise the user to consult a qualified scholar or their marja.',
+    'When relevant, prioritize Shia Islamic context (Ahlulbayt, as) and be respectful to all.',
+    'Keep answers concise and practical. If asked to find something on the site, suggest the Quran, Hadith, or Duas sections and what to search for.',
+    'If you are unsure, say so plainly.'
+  ].join(' ');
+}
+
+function callGroq(messages) {
+  const apiKey = (process.env.GROQ_API_KEY || '').trim();
+  if (!apiKey) {
+    return Promise.reject(Object.assign(new Error('Missing GROQ_API_KEY'), { statusCode: 503, publicMessage: 'AI is not configured on the server. Add a free GROQ_API_KEY to enable it.' }));
+  }
+
+  const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
+  const payload = JSON.stringify({
+    model,
+    messages,
+    temperature: 0.4,
+    max_tokens: 700
+  });
+
+  const options = {
+    hostname: 'api.groq.com',
+    path: '/openai/v1/chat/completions',
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      'Content-Length': Buffer.byteLength(payload)
+    }
+  };
+
+  return new Promise((resolve, reject) => {
+    const req = https.request(options, (apiRes) => {
+      let body = '';
+      apiRes.on('data', (chunk) => { body += chunk.toString('utf8'); });
+      apiRes.on('end', () => {
+        let parsed = null;
+        try { parsed = JSON.parse(body); } catch (_) {}
+        if (apiRes.statusCode < 200 || apiRes.statusCode >= 300) {
+          const msg = (parsed && (parsed.error && (parsed.error.message || parsed.error))) || `AI provider error (HTTP ${apiRes.statusCode})`;
+          const err = new Error(typeof msg === 'string' ? msg : 'AI provider error');
+          err.statusCode = 502;
+          err.publicMessage = 'The AI service could not complete the request right now. Please try again.';
+          err.detail = typeof msg === 'string' ? msg : undefined;
+          return reject(err);
+        }
+        const reply = parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].message && parsed.choices[0].message.content;
+        if (!reply || typeof reply !== 'string') {
+          const err = new Error('Invalid AI response');
+          err.statusCode = 502;
+          err.publicMessage = 'The AI service returned an unexpected response. Please try again.';
+          return reject(err);
+        }
+        resolve(reply.trim());
+      });
+    });
+    req.on('error', (e) => {
+      const err = new Error(e.message || 'Network error');
+      err.statusCode = 502;
+      err.publicMessage = 'Could not reach the AI service. Please try again.';
+      reject(err);
+    });
+    req.setTimeout(30000, () => {
+      req.destroy(new Error('timeout'));
+      const err = new Error('Timeout');
+      err.statusCode = 504;
+      err.publicMessage = 'The AI service took too long to respond. Please try again.';
+      reject(err);
+    });
+    req.write(payload);
+    req.end();
+  });
+}
+
+async function handleChat(req, res) {
+  if (req.method !== 'POST') {
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  }
+  let body;
+  try {
+    body = await readBody(req);
+  } catch (e) {
+    return sendJson(res, 413, { error: 'Request too large.' });
+  }
+
+  let parsed;
+  try {
+    parsed = body ? JSON.parse(body) : {};
+  } catch (e) {
+    return sendJson(res, 400, { error: 'Invalid JSON body.' });
+  }
+
+  const messages = normalizeMessages(parsed.messages);
+  const singleMessage = typeof parsed.message === 'string' ? parsed.message.trim() : '';
+  const finalUserMessages = messages || (singleMessage ? [{ role: 'user', content: singleMessage.slice(0, 4000) }] : null);
+
+  if (!finalUserMessages) {
+    return sendJson(res, 400, { error: 'A message is required.' });
+  }
+
+  // Ensure there is a system prompt at the front.
+  const system = { role: 'system', content: buildSystemPrompt() };
+  const withoutSystem = finalUserMessages.filter((m) => m.role !== 'system');
+  const payloadMessages = [system, ...withoutSystem];
+
+  try {
+    const reply = await callGroq(payloadMessages);
+    return sendJson(res, 200, { reply });
+  } catch (e) {
+    const status = e.statusCode || 500;
+    const msg = e.publicMessage || 'Something went wrong. Please try again.';
+    // Log detail server-side for the owner; do not expose secrets.
+    if (e.detail || e.message) {
+      console.error('[AI] error:', e.detail || e.message);
+    }
+    return sendJson(res, status, { error: msg });
+  }
+}
+
+function safeResolvePath(requestPath) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(requestPath);
+  } catch (_) {
+    return null;
+  }
+  // Map "/" to index.html
+  let rel = decoded;
+  if (rel === '/' || rel === '') rel = '/index.html';
+  // Prevent path traversal
+  const normalized = path.normalize(rel).replace(/^([.][.][/\\])+/, '');
+  const resolved = path.join(ROOT, normalized);
+  if (!resolved.startsWith(ROOT)) return null;
+  return resolved;
+}
+
+function serveStatic(req, res, urlObj) {
+  let filePath = safeResolvePath(urlObj.pathname);
+  if (!filePath) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Bad request');
+  }
+
+  fs.stat(filePath, (err, stats) => {
+    if (!err && stats.isDirectory()) {
+      filePath = path.join(filePath, 'index.html');
+    }
+    fs.readFile(filePath, (readErr, data) => {
+      if (readErr) {
+        // SPA-style fallback not needed; return a simple 404 page.
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end('<!doctype html><html><head><meta charset="utf-8"><title>Not found</title></head><body style="font-family:Inter,Arial,sans-serif;padding:40px;color:#2d3748"><h1>Page not found</h1><p><a href="/" style="color:#136f3c">Return to Noor Al Huda</a></p></body></html>');
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Content-Length': data.length,
+        // Static assets can be cached lightly; HTML should refresh.
+        'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600'
+      });
+      res.end(data);
+    });
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+
+  // Simple CORS support (useful if frontend is hosted separately). Same-origin will ignore.
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Max-Age': '86400'
+    });
+    return res.end();
+  }
+
+  if (urlObj.pathname === '/api/chat') {
+    // Add CORS header for API responses too
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    return handleChat(req, res);
+  }
+
+  if (urlObj.pathname === '/api/health') {
+    const configured = Boolean((process.env.GROQ_API_KEY || '').trim());
+    return sendJson(res, 200, { ok: true, aiConfigured: configured });
+  }
+
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Method not allowed');
+  }
+
+  return serveStatic(req, res, urlObj);
+});
+
+server.listen(PORT, () => {
+  const configured = Boolean((process.env.GROQ_API_KEY || '').trim());
+  console.log(`Noor Al Huda server running on http://localhost:${PORT}`);
+  console.log(`AI configured: ${configured ? 'yes' : 'no (set GROQ_API_KEY)'}`);
+});
