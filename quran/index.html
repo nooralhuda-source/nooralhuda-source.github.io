@@ -2540,10 +2540,28 @@
         if (e.key === 'Escape' && aiPanel.classList.contains('open')) closeAi();
       });
 
+      function cleanAiText(text) {
+        let s = String(text || '').replace(/\r\n?/g, '\n');
+        s = s.replace(/[\u00A0\u2007\u202F\u2009\u200A]/g, ' ');
+        s = s.replace(/[\u2010\u2011\u2012\u2013\u2014\u2015]/g, '-');
+        s = s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+        s = s.replace(/^\s{0,3}#{1,6}\s*/gm, '');
+        s = s.replace(/\*\*(.*?)\*\*/g, '$1').replace(/__(.*?)__/g, '$1');
+        s = s.split('\n').map(line => {
+          const t = line.trim();
+          if (/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(t)) return '';
+          if (t.startsWith('|')) {
+            return t.split('|').map(x => x.trim()).filter(Boolean).join(' - ');
+          }
+          return line;
+        }).join('\n');
+        return s.replace(/\n{3,}/g, '\n\n').trim();
+      }
+
       function appendMessage(role, text) {
         const div = document.createElement('div');
         div.className = 'ai-msg ' + (role === 'user' ? 'ai-msg-user' : 'ai-msg-bot');
-        div.textContent = text;
+        div.textContent = role === 'user' ? text : cleanAiText(text);
         aiMessages.appendChild(div);
         aiMessages.scrollTop = aiMessages.scrollHeight;
         return div;
