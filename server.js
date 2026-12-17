@@ -361,7 +361,7 @@ function callGroq(messages) {
     return Promise.reject(Object.assign(new Error('Missing GROQ_API_KEY'), { statusCode: 503, publicMessage: 'AI is not configured on the server. Add a free GROQ_API_KEY to enable it.' }));
   }
 
-  const model = (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim();
+  const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
   const payload = JSON.stringify({
     model,
     messages,
