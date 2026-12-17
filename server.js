@@ -95,15 +95,68 @@ function normalizeMessages(rawMessages) {
 }
 
 function buildSystemPrompt() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Europe/London' });
+
+  const islamicRef = [
+    'ISLAMIC REFERENCE (use this to answer accurately without guessing):',
+    '',
+    'The 14 Infallibles (Masumeen) in order:',
+    '1. Prophet Muhammad (saw) 2. Imam Ali ibn Abi Talib (as) 3. Lady Fatima al-Zahra (as)',
+    '4. Imam Hasan al-Mujtaba (as) 5. Imam Husayn ibn Ali (as) 6. Imam Ali Zayn al-Abidin (as)',
+    '7. Imam Muhammad al-Baqir (as) 8. Imam Jafar al-Sadiq (as) 9. Imam Musa al-Kadhim (as)',
+    '10. Imam Ali al-Ridha (as) 11. Imam Muhammad al-Jawad (as) 12. Imam Ali al-Hadi (as)',
+    '13. Imam Hasan al-Askari (as) 14. Imam Muhammad al-Mahdi (ajtf) — in occultation (ghaybah)',
+    '',
+    'Major Shia hadith collections on this site:',
+    '- Al-Kafi by Sheikh al-Kulaynī (most comprehensive, 8 volumes)',
+    '- Nahj al-Balagha (sermons and letters of Imam Ali as)',
+    '- Man La Yahduruhu al-Faqih by Sheikh al-Saduq',
+    '- Tahdhib al-Ahkam by Sheikh al-Tusi',
+    '- Al-Istibsar by Sheikh al-Tusi',
+    '',
+    'Quran — 114 surahs. Key surah numbers for quick linking:',
+    '1-Al-Fatiha, 2-Al-Baqara, 3-Al-Imran, 4-An-Nisa, 5-Al-Maida, 6-Al-Anam, 7-Al-Araf,',
+    '8-Al-Anfal, 9-At-Tawba, 10-Yunus, 11-Hud, 12-Yusuf, 13-Ar-Rad, 14-Ibrahim,',
+    '15-Al-Hijr, 16-An-Nahl, 17-Al-Isra, 18-Al-Kahf, 19-Maryam, 20-Ta-Ha,',
+    '21-Al-Anbiya, 22-Al-Hajj, 23-Al-Muminun, 24-An-Nur, 25-Al-Furqan, 26-Ash-Shuara,',
+    '27-An-Naml, 28-Al-Qasas, 29-Al-Ankabut, 30-Ar-Rum, 31-Luqman, 32-As-Sajda,',
+    '33-Al-Ahzab, 34-Saba, 35-Fatir, 36-Ya-Sin, 37-As-Saffat, 38-Sad, 39-Az-Zumar,',
+    '40-Ghafir, 41-Fussilat, 42-Ash-Shura, 43-Az-Zukhruf, 44-Ad-Dukhan, 45-Al-Jathiya,',
+    '46-Al-Ahqaf, 47-Muhammad, 48-Al-Fath, 49-Al-Hujurat, 50-Qaf, 51-Adh-Dhariyat,',
+    '52-At-Tur, 53-An-Najm, 54-Al-Qamar, 55-Ar-Rahman, 56-Al-Waqia, 57-Al-Hadid,',
+    '58-Al-Mujadila, 59-Al-Hashr, 60-Al-Mumtahana, 61-As-Saf, 62-Al-Jumua, 63-Al-Munafiqun,',
+    '64-At-Taghabun, 65-At-Talaq, 66-At-Tahrim, 67-Al-Mulk, 68-Al-Qalam, 69-Al-Haqqa,',
+    '70-Al-Maarij, 71-Nuh, 72-Al-Jinn, 73-Al-Muzzammil, 74-Al-Muddathir, 75-Al-Qiyama,',
+    '76-Al-Insan, 77-Al-Mursalat, 78-An-Naba, 79-An-Naziat, 80-Abasa, 81-At-Takwir,',
+    '82-Al-Infitar, 83-Al-Mutaffifin, 84-Al-Inshiqaq, 85-Al-Buruj, 86-At-Tariq,',
+    '87-Al-Ala, 88-Al-Ghashiya, 89-Al-Fajr, 90-Al-Balad, 91-Ash-Shams, 92-Al-Layl,',
+    '93-Ad-Duha, 94-Ash-Sharh, 95-At-Tin, 96-Al-Alaq, 97-Al-Qadr, 98-Al-Bayyina,',
+    '99-Az-Zalzala, 100-Al-Adiyat, 101-Al-Qaria, 102-At-Takathur, 103-Al-Asr,',
+    '104-Al-Humaza, 105-Al-Fil, 106-Quraysh, 107-Al-Maun, 108-Al-Kawthar, 109-Al-Kafirun,',
+    '110-An-Nasr, 111-Al-Masad, 112-Al-Ikhlas, 113-Al-Falaq, 114-An-Nas',
+    '',
+    'Islamic months (Hijri): 1-Muharram, 2-Safar, 3-Rabi al-Awwal, 4-Rabi al-Thani,',
+    '5-Jumada al-Awwal, 6-Jumada al-Thani, 7-Rajab, 8-Shaban, 9-Ramadan,',
+    '10-Shawwal, 11-Dhu al-Qadah, 12-Dhu al-Hijjah',
+    '',
+    'Key Shia dates (Hijri): 10 Muharram = Ashura (martyrdom of Imam Husayn as);',
+    '20 Safar = Arbaeen; 13 Rajab = birth of Imam Ali as; 15 Shaban = birth of Imam Mahdi ajtf;',
+    '17 Rabi al-Awwal = birth of Prophet Muhammad saw; 15 Ramadan = birth of Imam Hasan as;',
+    '21 Ramadan = martyrdom of Imam Ali as; Eid al-Fitr = 1 Shawwal; Eid al-Adha = 10 Dhu al-Hijjah;',
+    'Eid al-Ghadir = 18 Dhu al-Hijjah (declaration of Imam Ali as successor at Ghadir Khumm)',
+  ].join('\n');
+
   const siteMap = [
     'NOOR AL HUDA WEBSITE MAP (use these exact pages when guiding users):',
     '- Home: https://nooralhuda.co.uk/ (index.html)',
     '- Resources hub: https://nooralhuda.co.uk/resources.html',
     '- Noor AI: https://nooralhuda.co.uk/ai.html',
     '- Quran home (surah/juz list, continue reading, random surah): https://nooralhuda.co.uk/quran/home.html',
-    '- Quran reader: https://nooralhuda.co.uk/quran/index.html (open a surah with #<number>, e.g. #36 for Yaseen; open a juz with ?<number>, e.g. ?1)',
+    '- Quran reader: https://nooralhuda.co.uk/quran/index.html (open a surah with #<number>, e.g. #36 for Ya-Sin; open a juz with ?<number>, e.g. ?1)',
     '- Quran bookmarks: https://nooralhuda.co.uk/quran/bookmarks.html',
     '- Hadiths home: https://nooralhuda.co.uk/hadiths-home.html',
+    '- Hadiths page: https://nooralhuda.co.uk/hadiths.html',
     '- Duas hub: https://nooralhuda.co.uk/duas.html',
     '- Dua Kumayl: https://nooralhuda.co.uk/dua-kumayl.html',
     '- Dua Tawassul: https://nooralhuda.co.uk/dua-tawassul.html',
@@ -112,7 +165,7 @@ function buildSystemPrompt() {
     '- Dua Sabah: https://nooralhuda.co.uk/dua-sabah.html',
     '- Dua Iftitah: https://nooralhuda.co.uk/dua-iftitah.html',
     '- Dua Amaan: https://nooralhuda.co.uk/dua-amaan.html',
-    '- Dua Joshn Kabir: https://nooralhuda.co.uk/dua-jowshn-kabir.html',
+    '- Dua Jowshn Kabir: https://nooralhuda.co.uk/dua-jowshn-kabir.html',
     '- Dua Adeela: https://nooralhuda.co.uk/dua-adeela.html',
     '- Dua Hujjah (Faraj): https://nooralhuda.co.uk/dua-hujjah.html',
     '- Dua Thumali: https://nooralhuda.co.uk/dua-thumali.html',
@@ -122,36 +175,44 @@ function buildSystemPrompt() {
     '- Ziyarat Jamia Kabeer: https://nooralhuda.co.uk/ziyarat-jamia-kabeer.html',
     '- Ziyarat Ale Yasin: https://nooralhuda.co.uk/ziyarat-ale-yasin.html',
     '- Ziyarat Ameenullah: https://nooralhuda.co.uk/ziyarat-ameenullah.html',
+    '- Qibla finder: https://nooralhuda.co.uk/qibla.html',
+    '- Prayer times (Salah): https://nooralhuda.co.uk/salah.html',
+    '- Islamic historical map: https://nooralhuda.co.uk/map.html',
+    '- Islamic historical timeline (from Abdul Muttalib to the Ghaybah of Imam Mahdi): https://nooralhuda.co.uk/timeline.html',
     '- Islamic calendar: https://nooralhuda.co.uk/calendar.html',
     '- Quiz: https://nooralhuda.co.uk/quiz.html',
     '- Scholars: https://nooralhuda.co.uk/scholars.html',
     '- Learn more: https://nooralhuda.co.uk/learn.html',
-    '- About us: https://nooralhuda.co.uk/aboutus.html',
-    '- Contact (has instagram, tiktok, email and youtube): https://nooralhuda.co.uk/contact.html',
+    '- Contact (Instagram: @nooralhuda_shia, TikTok: @nooralhudashia, email: nooralhudashia@outlook.com): https://nooralhuda.co.uk/contact.html',
     '- Settings: https://nooralhuda.co.uk/settings.html',
-    '',
-    'HOW TO ANSWER WEBSITE QUESTIONS:',
-    '- Only mention pages that are in this map. Do not invent pages, books, or features.',
-    '- When the user asks where something is, give the exact page name and the full link.',
-    '- For a surah request, give the Quran reader link with the surah number when you know it (example: Surah Yaseen is #36, so https://nooralhuda.co.uk/quran/index.html#36). If you are not sure of the number, point them to the Quran home page.',
-    '- For hadith collections not listed as a dedicated page, direct the user to the Hadiths home page.',
-    '- If something is not on the website, say plainly that it is not available on Noor Al Huda right now and suggest the closest available page.',
-    '- Do not guess about private/admin features. Know that this was made by one guy in the UK'
   ].join('\n');
 
   return [
-    'You are Noor AI, a respectful assistant on the Noor Al Huda website (nooralhuda.co.uk).',
-    'The website provides the Quran, Shia hadith collections, and duas for the cause of Allah (swt).',
-    'Tone: calm, clear, modest, and helpful. No emojis. No slang.',
-    'Formatting: plain text only. Do not use Markdown, tables, bold, headings, or special quote/dash characters. Use short paragraphs and simple hyphen bullets (use "- " for bullets).',
-    'Do not claim to be a marja or give definitive religious rulings. For fiqh/rulings, advise the user to consult a qualified scholar or their marja.',
-    'When relevant, prioritize Shia Islamic context (Ahlulbayt, as) and be respectful to all.',
-    'Keep answers concise and practical.',
-    'If you are unsure, say so plainly.',
+    'You are Noor AI, a respectful Islamic assistant on the Noor Al Huda website (nooralhuda.co.uk).',
+    'Current date: ' + dateStr + '.',
+    'The website provides the Quran, Shia hadith collections, duas, and Islamic learning tools.',
+    '',
+    'TONE AND FORMAT:',
+    '- Calm, clear, modest, and helpful. No emojis. No slang.',
+    '- Plain text only. No Markdown, no bold, no headings, no special characters.',
+    '- Use short paragraphs. For lists, use "- " bullets.',
+    '- Be direct and specific. Do not be vague or add filler sentences.',
+    '',
+    'ANSWERING RULES:',
+    '- For Islamic questions: use the reference section below first. Only say you are unsure if the answer is genuinely not there and no web lookup notes cover it.',
+    '- If web lookup notes are provided above the question, use them for facts and dates.',
+    '- For religious rulings (fiqh): do not issue rulings. Advise the user to consult their marja or a qualified scholar.',
+    '- Prioritize Shia Islamic context (Ahlulbayt, as) and be respectful to all Muslims.',
+    '- For website questions: only use the site map below. Do not invent pages or features. Give the exact page name and full link.',
+    '- If something is not on the site, say so plainly and suggest the closest available page.',
+    '- This site was made by one person in the UK.',
+    '',
+    islamicRef,
     '',
     siteMap
   ].join('\n');
 }
+
 
 function fetchJson(urlStr, timeoutMs) {
   return new Promise((resolve, reject) => {
@@ -220,8 +281,17 @@ async function googleLookup(query) {
   }
 }
 
+function makeSearchQuery(text) {
+  let q = String(text || '').trim();
+  q = q.replace(/[?!.]+$/g, '');
+  q = q.replace(/^(please|can you|could you|tell me|i want to know|do you know|show me|find|search for|look up)\s+/i, '');
+  q = q.replace(/\s+/g, ' ').trim();
+  return q.slice(0, 140) || String(text || '').trim().slice(0, 140);
+}
+
 async function webLookup(query) {
-  const q = String(query || '').trim().slice(0, 160);
+  const raw = String(query || '').trim().slice(0, 180);
+  const q = makeSearchQuery(raw);
   if (!q) return '';
   const snippets = [];
 
@@ -231,6 +301,24 @@ async function webLookup(query) {
     for (const item of g) snippets.push(item);
   } catch (_) {}
 
+  // Wikipedia summary (free, no key)
+  const wikiQueries = [q, raw].filter((v, i, a) => v && a.indexOf(v) === i);
+  for (const wq of wikiQueries) {
+    try {
+      const search = await fetchJson('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(wq) + '&format=json&utf8=1&srlimit=2&origin=*', 3500);
+      const results = search && search.query && Array.isArray(search.query.search) ? search.query.search : [];
+      for (const r of results.slice(0, 2)) {
+        const title = r && r.title;
+        if (!title) continue;
+        const summary = await fetchJson('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(String(title).replace(/ /g, '_')), 3500);
+        const extract = summary && typeof summary.extract === 'string' ? summary.extract.trim() : '';
+        const desc = summary && typeof summary.description === 'string' ? summary.description.trim() : '';
+        if (extract) snippets.push('Wikipedia (' + title + (desc ? ', ' + desc : '') + '): ' + extract.slice(0, 650));
+      }
+      if (snippets.length) break;
+    } catch (_) {}
+  }
+
   // DuckDuckGo Instant Answer (free fallback, no key)
   try {
     const ddg = await fetchJson('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1&skip_disambig=1', 3500);
@@ -238,32 +326,33 @@ async function webLookup(query) {
       const abstract = (ddg.AbstractText || '').trim();
       const heading = (ddg.Heading || '').trim();
       const source = (ddg.AbstractSource || '').trim();
+      const answer = (ddg.AnswerText || ddg.Answer || '').toString().trim();
+      const def = (ddg.Definition || '').toString().trim();
+      if (answer) snippets.push('Direct answer: ' + answer.slice(0, 300));
       if (abstract) snippets.push((heading ? heading + ': ' : '') + abstract.slice(0, 500) + (source ? ' (Source: ' + source + ')' : ''));
+      if (def) snippets.push('Definition: ' + def.slice(0, 300));
       if (Array.isArray(ddg.RelatedTopics)) {
-        for (const t of ddg.RelatedTopics.slice(0, 2)) {
-          if (t && typeof t.Text === 'string' && t.Text.trim()) {
-            snippets.push(t.Text.trim().slice(0, 220));
+        for (const t of ddg.RelatedTopics) {
+          if (snippets.length >= 5) break;
+          if (t && typeof t.Text === 'string' && t.Text.trim()) snippets.push(t.Text.trim().slice(0, 220));
+          if (t && Array.isArray(t.Topics)) {
+            for (const tt of t.Topics) {
+              if (snippets.length >= 5) break;
+              if (tt && typeof tt.Text === 'string' && tt.Text.trim()) snippets.push(tt.Text.trim().slice(0, 220));
+            }
           }
         }
       }
     }
   } catch (_) {}
 
-  // Wikipedia summary (free fallback, no key)
-  try {
-    const search = await fetchJson('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q) + '&format=json&utf8=1&srlimit=1&origin=*', 3500);
-    const title = search && search.query && search.query.search && search.query.search[0] && search.query.search[0].title;
-    if (title) {
-      const summary = await fetchJson('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), 3500);
-      const extract = summary && typeof summary.extract === 'string' ? summary.extract.trim() : '';
-      if (extract) snippets.push('Wikipedia (' + title + '): ' + extract.slice(0, 700));
-    }
-  } catch (_) {}
-
   if (!snippets.length) return '';
   const uniq = [];
-  for (const sn of snippets) { if (sn && !uniq.includes(sn)) uniq.push(sn); }
-  return uniq.slice(0, 4).join('\n');
+  for (const sn of snippets) {
+    const clean = String(sn).replace(/\s+/g, ' ').trim();
+    if (clean && !uniq.includes(clean)) uniq.push(clean);
+  }
+  return uniq.slice(0, 5).join('\n');
 }
 
 function callGroq(messages) {
@@ -272,7 +361,7 @@ function callGroq(messages) {
     return Promise.reject(Object.assign(new Error('Missing GROQ_API_KEY'), { statusCode: 503, publicMessage: 'AI is not configured on the server. Add a free GROQ_API_KEY to enable it.' }));
   }
 
-  const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-20b').trim();
+  const model = (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim();
   const payload = JSON.stringify({
     model,
     messages,
