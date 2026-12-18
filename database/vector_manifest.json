@@ -1,0 +1,6 @@
+{
+  "model": "intfloat/multilingual-e5-small",
+  "dimensions": 384,
+  "chunk_size": 500,
+  "total_records": 32531
+}
