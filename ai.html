@@ -934,7 +934,96 @@
 
       function openSidebar() { sidebar.classList.add('open'); overlay.classList.add('show'); }
       function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+// NOOR AI HADITH DATABASE SEARCH
 
+var hadithDatabase = null;
+
+async function loadHadithDatabase() {
+    if (hadithDatabase) return hadithDatabase;
+
+    setStatus('Loading knowledge...', '');
+
+    var files = [];
+
+    for (var i = 1; i <= 66; i++) {
+        files.push(
+            'database/hadiths_' +
+            String(i).padStart(3, '0') +
+            '.json'
+        );
+    }
+
+    var allHadiths = [];
+
+    // Load six files at a time
+    for (var start = 0; start < files.length; start += 6) {
+        var batch = files.slice(start, start + 6);
+
+        var results = await Promise.all(
+            batch.map(async function(file) {
+                var response = await fetch(file);
+
+                if (!response.ok) {
+                    throw new Error('Could not load ' + file);
+                }
+
+                return response.json();
+            })
+        );
+
+        results.forEach(function(records) {
+            if (Array.isArray(records)) {
+                allHadiths = allHadiths.concat(records);
+            }
+        });
+    }
+
+    hadithDatabase = allHadiths;
+
+    console.log('Noor database loaded:', allHadiths.length);
+
+    return hadithDatabase;
+}
+
+async function searchHadithDatabase(question) {
+    var database = await loadHadithDatabase();
+
+    var words = question.toLowerCase()
+        .split(/[^a-z0-9\u0600-\u06FF]+/)
+        .filter(function(word) {
+            return word.length > 2;
+        });
+
+    var results = database.map(function(hadith) {
+        var text = [
+            hadith.english_text,
+            hadith.arabic_text,
+            hadith.book,
+            hadith.category,
+            hadith.chapter
+        ].join(' ').toLowerCase();
+
+        var score = 0;
+
+        words.forEach(function(word) {
+            if (text.includes(word)) score++;
+        });
+
+        return { hadith: hadith, score: score };
+    });
+
+    return results
+        .filter(function(item) {
+            return item.score > 0;
+        })
+        .sort(function(a, b) {
+            return b.score - a.score;
+        })
+        .slice(0, 8)
+        .map(function(item) {
+            return item.hadith;
+        });
+}
       async function sendMessage(text) {
         var msg = String(text || '').trim();
         if (!msg || busy) return;
@@ -958,9 +1047,34 @@
         input.style.height = 'auto';
 
         var typingRow = appendTyping();
-        var payloadMessages = chat.messages.slice(-12).map(function (m) {
-          return { role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content };
-        });
+      var payloadMessages = chat.messages.slice(-12).map(function (m) {
+    return {
+        role: m.role === 'assistant' ? 'assistant' : 'user',
+        content: m.content
+    };
+});
+
+// Search the local hadith database
+var relevantHadiths = await searchHadithDatabase(msg);
+
+if (relevantHadiths.length > 0) {
+    var context = relevantHadiths.map(function(h) {
+        return [
+            'Book: ' + (h.book || 'Unknown'),
+            'Volume: ' + (h.volume || 'Unknown'),
+            'Hadith ID: ' + h.original_id,
+            'English: ' + (h.english_text || ''),
+            'Arabic: ' + (h.arabic_text || ''),
+            'Source: ' + (h.source_url || ''),
+            'Gradings: ' + (h.gradings_full || '')
+        ].join('\n');
+    }).join('\n\n');
+
+    payloadMessages[payloadMessages.length - 1].content +=
+        '\n\nRELEVANT HADITH DATABASE SOURCES:\n' +
+        context +
+        '\n\nUse these sources where relevant. Do not invent references or gradings.';
+}
 
         try {
           var res = await fetch(endpoint(), {
