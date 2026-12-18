@@ -984,7 +984,34 @@ async function loadHadithDatabase() {
 
     return hadithDatabase;
 }
+// NOOR AI SEMANTIC SEARCH MODEL
 
+let semanticModelPromise = null;
+
+function loadSemanticModel() {
+
+    if (!semanticModelPromise) {
+
+        semanticModelPromise = (async function() {
+
+            const { pipeline, env } = await import(
+                'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'
+            );
+
+            env.allowLocalModels = false;
+
+            return await pipeline(
+                'feature-extraction',
+                'Xenova/multilingual-e5-small',
+                { dtype: 'q8' }
+            );
+
+        })();
+
+    }
+
+    return semanticModelPromise;
+}
 async function searchHadithDatabase(question) {
     var database = await loadHadithDatabase();
 
