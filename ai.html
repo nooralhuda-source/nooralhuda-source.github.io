@@ -669,6 +669,10 @@
   <script>
     (function () {
       var STORAGE_KEY = 'noor_ai_chats_v1';
+      var VECTOR_DIM = 384;
+      var VECTOR_CHUNK_SIZE = 500;
+      var HADITH_FILE_COUNT = 66;
+
       var messagesEl = document.getElementById('messages');
       var welcomeEl = document.getElementById('welcome');
       var chatScroll = document.getElementById('chatScroll');
@@ -688,6 +692,10 @@
       var chats = loadChats();
       var activeChatId = chats.length ? chats[0].id : null;
       var busy = false;
+      var hadithDatabase = null;
+      var hadithVectors = null;
+      var semanticModelPromise = null;
+      var localSearchFailed = false;
 
       function uid() {
         return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
@@ -698,14 +706,19 @@
           var raw = localStorage.getItem(STORAGE_KEY);
           var parsed = raw ? JSON.parse(raw) : [];
           if (!Array.isArray(parsed)) return [];
-          return parsed.filter(function (c) { return c && typeof c.id === 'string' && Array.isArray(c.messages); })
+          return parsed
+            .filter(function (c) { return c && typeof c.id === 'string' && Array.isArray(c.messages); })
             .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); })
             .slice(0, 30);
-        } catch (e) { return []; }
+        } catch (e) {
+          return [];
+        }
       }
 
       function saveChats() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 30))); } catch (e) {}
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 30)));
+        } catch (e) {}
       }
 
       function getActiveChat() {
@@ -934,123 +947,139 @@
 
       function openSidebar() { sidebar.classList.add('open'); overlay.classList.add('show'); }
       function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('show'); }
-// NOOR AI HADITH DATABASE SEARCH
 
-var hadithDatabase = null;
+      async function loadHadithDatabase() {
+        if (hadithDatabase) return hadithDatabase;
 
-async function loadHadithDatabase() {
-    if (hadithDatabase) return hadithDatabase;
+        var files = [];
+        for (var i = 1; i <= HADITH_FILE_COUNT; i++) {
+          files.push('database/hadiths_' + String(i).padStart(3, '0') + '.json');
+        }
 
-    setStatus('Loading knowledge...', '');
-
-    var files = [];
-
-    for (var i = 1; i <= 66; i++) {
-        files.push(
-            'database/hadiths_' +
-            String(i).padStart(3, '0') +
-            '.json'
-        );
-    }
-
-    var allHadiths = [];
-
-    // Load six files at a time
-    for (var start = 0; start < files.length; start += 6) {
-        var batch = files.slice(start, start + 6);
-
-        var results = await Promise.all(
-            batch.map(async function(file) {
-                var response = await fetch(file);
-
-                if (!response.ok) {
-                    throw new Error('Could not load ' + file);
-                }
-
-                return response.json();
+        var allHadiths = [];
+        for (var start = 0; start < files.length; start += 6) {
+          var batch = files.slice(start, start + 6);
+          var results = await Promise.all(
+            batch.map(async function (file) {
+              var response = await fetch(file);
+              if (!response.ok) {
+                throw new Error('Could not load ' + file);
+              }
+              return response.json();
             })
-        );
-
-        results.forEach(function(records) {
+          );
+          results.forEach(function (records) {
             if (Array.isArray(records)) {
-                allHadiths = allHadiths.concat(records);
+              allHadiths = allHadiths.concat(records);
             }
-        });
-    }
+          });
+        }
 
-    hadithDatabase = allHadiths;
+        hadithDatabase = allHadiths;
+        return hadithDatabase;
+      }
 
-    console.log('Noor database loaded:', allHadiths.length);
-
-    return hadithDatabase;
-}
-// NOOR AI SEMANTIC SEARCH MODEL
-
-let semanticModelPromise = null;
-
-function loadSemanticModel() {
-
-    if (!semanticModelPromise) {
-
-        semanticModelPromise = (async function() {
-
+      function loadSemanticModel() {
+        if (!semanticModelPromise) {
+          semanticModelPromise = (async function () {
             const { pipeline, env } = await import(
-                'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'
+              'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'
             );
-
             env.allowLocalModels = false;
-
             return await pipeline(
-                'feature-extraction',
-                'Xenova/multilingual-e5-small',
-                { dtype: 'q8' }
+              'feature-extraction',
+              'Xenova/multilingual-e5-small',
+              { dtype: 'q8' }
             );
+          })();
+        }
+        return semanticModelPromise;
+      }
 
-        })();
+      async function loadHadithVectors(database) {
+        if (hadithVectors) return hadithVectors;
 
-    }
+        const parts = [];
+        const totalFiles = Math.ceil(database.length / VECTOR_CHUNK_SIZE);
 
-    return semanticModelPromise;
-}
-async function searchHadithDatabase(question) {
-    var database = await loadHadithDatabase();
+        for (let start = 1; start <= totalFiles; start += 6) {
+          const batch = [];
+          for (let i = start; i < Math.min(start + 6, totalFiles + 1); i++) {
+            batch.push(
+              fetch('database/vectors_' + String(i).padStart(3, '0') + '.bin').then(async (response) => {
+                if (!response.ok) {
+                  throw new Error('Vector file missing: ' + i);
+                }
+                const buf = await response.arrayBuffer();
+                if (buf.byteLength % 4 !== 0) {
+                  throw new Error('Invalid byte length for vector file: ' + i);
+                }
+                return new Float32Array(buf);
+              })
+            );
+          }
+          const results = await Promise.all(batch);
+          parts.push(...results);
+        }
 
-    var words = question.toLowerCase()
-        .split(/[^a-z0-9\u0600-\u06FF]+/)
-        .filter(function(word) {
-            return word.length > 2;
-        });
+        const expectedLen = database.length * VECTOR_DIM;
+        const combined = new Float32Array(expectedLen);
+        let offset = 0;
 
-    var results = database.map(function(hadith) {
-        var text = [
-            hadith.english_text,
-            hadith.arabic_text,
-            hadith.book,
-            hadith.category,
-            hadith.chapter
-        ].join(' ').toLowerCase();
+        for (const part of parts) {
+          if (offset + part.length > expectedLen) {
+            throw new Error('Semantic vector count exceeds hadith count.');
+          }
+          combined.set(part, offset);
+          offset += part.length;
+        }
 
-        var score = 0;
+        if (offset !== expectedLen) {
+          throw new Error('Semantic vector count does not match hadith count.');
+        }
 
-        words.forEach(function(word) {
-            if (text.includes(word)) score++;
-        });
+        hadithVectors = combined;
+        return hadithVectors;
+      }
 
-        return { hadith: hadith, score: score };
-    });
+      async function searchHadithDatabase(question) {
+        if (localSearchFailed) return [];
 
-    return results
-        .filter(function(item) {
-            return item.score > 0;
-        })
-        .sort(function(a, b) {
-            return b.score - a.score;
-        })
-        .slice(0, 8)
-        .map(function(item) {
-            return item.hadith;
-        });
-}
+        try {
+          const database = await loadHadithDatabase();
+          if (!database.length) return [];
+
+          const [vectors, model] = await Promise.all([
+            loadHadithVectors(database),
+            loadSemanticModel()
+          ]);
+
+          const output = await model('query: ' + question, {
+            pooling: 'mean',
+            normalize: true
+          });
+
+          const queryVector = output.data;
+          const scored = new Array(database.length);
+
+          for (let i = 0; i < database.length; i++) {
+            let score = 0;
+            const offset = i * VECTOR_DIM;
+            for (let j = 0; j < VECTOR_DIM; j++) {
+              score += queryVector[j] * vectors[offset + j];
+            }
+            scored[i] = { hadith: database[i], score: score };
+          }
+
+          scored.sort(function (a, b) { return b.score - a.score; });
+          return scored.slice(0, 8).map(function (item) { return item.hadith; });
+        } catch (err) {
+          console.warn('[Noor AI] Local hadith semantic search skipped:', err && err.message ? err.message : err);
+          localSearchFailed = true;
+          return [];
+        }
+      }
+
       async function sendMessage(text) {
         var msg = String(text || '').trim();
         if (!msg || busy) return;
@@ -1074,36 +1103,36 @@ async function searchHadithDatabase(question) {
         input.style.height = 'auto';
 
         var typingRow = appendTyping();
-      var payloadMessages = chat.messages.slice(-12).map(function (m) {
-    return {
-        role: m.role === 'assistant' ? 'assistant' : 'user',
-        content: m.content
-    };
-});
-
-// Search the local hadith database
-var relevantHadiths = await searchHadithDatabase(msg);
-
-if (relevantHadiths.length > 0) {
-    var context = relevantHadiths.map(function(h) {
-        return [
-            'Book: ' + (h.book || 'Unknown'),
-            'Volume: ' + (h.volume || 'Unknown'),
-            'Hadith ID: ' + h.original_id,
-            'English: ' + (h.english_text || ''),
-            'Arabic: ' + (h.arabic_text || ''),
-            'Source: ' + (h.source_url || ''),
-            'Gradings: ' + (h.gradings_full || '')
-        ].join('\n');
-    }).join('\n\n');
-
-    payloadMessages[payloadMessages.length - 1].content +=
-        '\n\nRELEVANT HADITH DATABASE SOURCES:\n' +
-        context +
-        '\n\nUse these sources where relevant. Do not invent references or gradings.';
-}
 
         try {
+          var payloadMessages = chat.messages.slice(-12).map(function (m) {
+            return {
+              role: m.role === 'assistant' ? 'assistant' : 'user',
+              content: m.content
+            };
+          });
+
+          var relevantHadiths = await searchHadithDatabase(msg);
+
+          if (relevantHadiths.length > 0) {
+            var context = relevantHadiths.map(function (h) {
+              return [
+                'Book: ' + (h.book || 'Unknown'),
+                'Volume: ' + (h.volume || 'Unknown'),
+                'Hadith ID: ' + h.original_id,
+                'English: ' + (h.english_text || ''),
+                'Arabic: ' + (h.arabic_text || ''),
+                'Source: ' + (h.source_url || ''),
+                'Gradings: ' + (h.gradings_full || '')
+              ].join('\n');
+            }).join('\n\n');
+
+            payloadMessages[payloadMessages.length - 1].content +=
+              '\n\nRELEVANT HADITH DATABASE SOURCES:\n' +
+              context +
+              '\n\nUse these sources where relevant. Do not invent references or gradings.';
+          }
+
           var res = await fetch(endpoint(), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1183,7 +1212,6 @@ if (relevantHadiths.length > 0) {
       setStatus('Ready', 'ok');
       window.addEventListener('resize', function () { scrollToBottom(false); });
     })();
-    
   </script>
 </body>
 </html>
