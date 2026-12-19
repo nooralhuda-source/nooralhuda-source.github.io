@@ -1042,43 +1042,63 @@
         return hadithVectors;
       }
 
-      async function searchHadithDatabase(question) {
-        if (localSearchFailed) return [];
+async function searchHadithDatabase(question) {
+  try {
+    const database = await loadHadithDatabase();
 
-        try {
-          const database = await loadHadithDatabase();
-          if (!database.length) return [];
+    if (!database.length) {
+      throw new Error('Hadith database is empty.');
+    }
 
-          const [vectors, model] = await Promise.all([
-            loadHadithVectors(database),
-            loadSemanticModel()
-          ]);
+    const [vectors, model] = await Promise.all([
+      loadHadithVectors(database),
+      loadSemanticModel()
+    ]);
 
-          const output = await model('query: ' + question, {
-            pooling: 'mean',
-            normalize: true
-          });
+    const output = await model('query: ' + question, {
+      pooling: 'mean',
+      normalize: true
+    });
 
-          const queryVector = output.data;
-          const scored = new Array(database.length);
+    const queryVector = output.data;
 
-          for (let i = 0; i < database.length; i++) {
-            let score = 0;
-            const offset = i * VECTOR_DIM;
-            for (let j = 0; j < VECTOR_DIM; j++) {
-              score += queryVector[j] * vectors[offset + j];
-            }
-            scored[i] = { hadith: database[i], score: score };
-          }
+    if (!queryVector || queryVector.length !== VECTOR_DIM) {
+      throw new Error('Invalid query embedding dimensions.');
+    }
 
-          scored.sort(function (a, b) { return b.score - a.score; });
-          return scored.slice(0, 8).map(function (item) { return item.hadith; });
-        } catch (err) {
-          console.warn('[Noor AI] Local hadith semantic search skipped:', err && err.message ? err.message : err);
-          localSearchFailed = true;
-          return [];
-        }
+    const scored = [];
+
+    for (let i = 0; i < database.length; i++) {
+      let score = 0;
+      const offset = i * VECTOR_DIM;
+
+      for (let j = 0; j < VECTOR_DIM; j++) {
+        score += queryVector[j] * vectors[offset + j];
       }
+
+      scored.push({
+        hadith: database[i],
+        score: score
+      });
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+
+    return scored.slice(0, 5).map(item => item.hadith);
+
+  } catch (err) {
+    console.error(
+      '[Noor AI] Semantic search failed:',
+      err
+    );
+
+    // Allow the next question to retry.
+    hadithVectors = null;
+    semanticModelPromise = null;
+
+    return [];
+  }
+}
 
       async function sendMessage(text) {
         var msg = String(text || '').trim();
@@ -1114,24 +1134,46 @@
 
           var relevantHadiths = await searchHadithDatabase(msg);
 
-          if (relevantHadiths.length > 0) {
-            var context = relevantHadiths.map(function (h) {
-              return [
-                'Book: ' + (h.book || 'Unknown'),
-                'Volume: ' + (h.volume || 'Unknown'),
-                'Hadith ID: ' + h.original_id,
-                'English: ' + (h.english_text || ''),
-                'Arabic: ' + (h.arabic_text || ''),
-                'Source: ' + (h.source_url || ''),
-                'Gradings: ' + (h.gradings_full || '')
-              ].join('\n');
-            }).join('\n\n');
+if (relevantHadiths.length > 0) {
 
-            payloadMessages[payloadMessages.length - 1].content +=
-              '\n\nRELEVANT HADITH DATABASE SOURCES:\n' +
-              context +
-              '\n\nUse these sources where relevant. Do not invent references or gradings.';
-          }
+  var context = relevantHadiths.map(function (h, index) {
+
+    var gradings = h.gradings_full
+      ? JSON.stringify(h.gradings_full)
+      : 'No grading information supplied';
+
+    return [
+      'DATABASE RECORD ' + (index + 1),
+      'Book: ' + (h.book || 'Unknown'),
+      'Book ID: ' + (h.book_id || 'Unknown'),
+      'Volume: ' + (h.volume || 'Unknown'),
+      'Hadith ID: ' + (h.original_id || 'Unknown'),
+      'Category: ' + (h.category || 'Unknown'),
+      'Chapter: ' + (h.chapter || 'Unknown'),
+      'English text: ' + (h.english_text || 'Not supplied'),
+      'Arabic text: ' + (h.arabic_text || 'Not supplied'),
+      'Sanad: ' + (h.sanad || 'Not supplied'),
+      'Matn: ' + (h.matn || 'Not supplied'),
+      'Source URL: ' + (h.source_url || 'Not supplied'),
+      'Gradings: ' + gradings
+    ].join('\n');
+
+  }).join('\n\n');
+
+  payloadMessages[payloadMessages.length - 1].content +=
+    '\n\n' +
+    'RETRIEVED HADITH DATABASE RECORDS:\n' +
+    context +
+    '\n\n' +
+    'IMPORTANT INSTRUCTIONS:\n' +
+    '- These are actual records retrieved from the Noor database.\n' +
+    '- Only quote wording that appears in the supplied records.\n' +
+    '- Use the exact book, volume and hadith ID supplied.\n' +
+    '- Do not invent missing information or gradings.\n' +
+    '- If none of these records answers the question, say so.\n';
+}
+
+
 
           var res = await fetch(endpoint(), {
             method: 'POST',
