@@ -1054,7 +1054,9 @@ async function searchHadithDatabase(question) {
       loadHadithVectors(database),
       loadSemanticModel()
     ]);
-
+console.log('[Noor AI] Vector values:', vectors.length);
+console.log('[Noor AI] Expected vector values:', database.length * 384);
+console.log('[Noor AI] Vector database loaded:', vectors.length === database.length * 384);
     const output = await model('query: ' + question, {
       pooling: 'mean',
       normalize: true
@@ -1087,6 +1089,16 @@ console.log('[Noor AI] Vector values:', queryVector.slice(0, 5));
     }
 
     scored.sort((a, b) => b.score - a.score);
+    console.log('[Noor AI] Top semantic search results:');
+
+console.table(
+  scored.slice(0, 5).map(item => ({
+    book: item.hadith.book,
+    hadith_id: item.hadith.original_id,
+    score: item.score,
+    text: (item.hadith.english_text || '').substring(0, 100)
+  }))
+);
 
     return scored.slice(0, 5).map(item => item.hadith);
 
