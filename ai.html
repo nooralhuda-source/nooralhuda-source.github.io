@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Noor AI - Noor Al Huda</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -715,109 +717,135 @@
     min-height: 0;
   }
 }
-.settings-btn {
-  border: 1px solid var(--line);
-  background: white;
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-size: .78rem;
-  cursor: pointer;
-}
-
-.settings-btn:hover {
-  border-color: var(--green);
-  color: var(--green);
-}
-
 .settings-overlay {
-  display: none;
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(20,35,28,.35);
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  background: rgba(20,35,28,.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: 200ms ease;
 }
 
 .settings-overlay.open {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
 }
 
 .settings-panel {
-  width: 100%;
-  max-width: 440px;
-  max-height: 90dvh;
-  overflow-y: auto;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(440px, 100%);
+  height: 100%;
   background: white;
-  border-radius: 20px;
-  padding: 23px;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 250ms ease;
   box-shadow: var(--shadow-lg);
+}
+
+.settings-overlay.open .settings-panel {
+  transform: translateX(0);
+}
+
+.settings-handle {
+  display: none;
 }
 
 .settings-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 23px;
+  align-items: center;
+  padding: 23px;
+  border-bottom: 1px solid var(--line);
 }
 
 .settings-header h2 {
-  font-size: 1.25rem;
+  font-size: 1.15rem;
 }
 
 .settings-header p,
-.settings-note {
+.setting-section p {
   font-size: .78rem;
   color: var(--muted);
-  line-height: 1.6;
   margin-top: 5px;
 }
 
 .settings-header button {
   border: none;
-  background: transparent;
-  font-size: 1.6rem;
+  background: #f2f5f3;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  font-size: 1.4rem;
   cursor: pointer;
 }
 
-.settings-panel label {
-  display: block;
-  font-size: .82rem;
-  font-weight: 600;
-  margin: 16px 0 7px;
+.settings-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 23px 20px;
 }
 
-.settings-panel select,
-.settings-panel textarea {
-  width: 100%;
+.setting-section {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.setting-section h3 {
+  font-size: .9rem;
+  margin-bottom: 10px;
+}
+
+.setting-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.setting-options button {
   border: 1px solid var(--line);
+  background: #f8faf9;
   border-radius: 10px;
-  padding: 11px;
+  padding: 10px 12px;
+  font-size: .78rem;
+  cursor: pointer;
+}
+
+.setting-options button.selected {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+#customInstructions {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
   background: #fafcfb;
   font: inherit;
-  font-size: .86rem;
-}
-
-.settings-panel textarea {
-  min-height: 105px;
+  font-size: .85rem;
   resize: vertical;
-  line-height: 1.5;
 }
 
 .settings-actions {
   display: flex;
-  justify-content: space-between;
   gap: 10px;
-  margin-top: 20px;
+  padding: 15px 20px;
+  border-top: 1px solid var(--line);
 }
 
 .settings-actions button {
-  border: 1px solid var(--line);
+  flex: 1;
+  padding: 12px;
   border-radius: 10px;
-  padding: 10px 14px;
+  border: 1px solid var(--line);
   cursor: pointer;
-  font-size: .82rem;
 }
 
 #saveSettings {
@@ -828,13 +856,131 @@
 
 @media(max-width:600px) {
   .settings-panel {
-    padding: 19px;
-    border-radius: 17px;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: min(88dvh, 760px);
+    border-radius: 22px 22px 0 0;
+    transform: translateY(100%);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .settings-btn {
-    padding: 7px 9px;
+  .settings-overlay.open .settings-panel {
+    transform: translateY(0);
   }
+
+  .settings-handle {
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 5px;
+    background: #d7dfda;
+    margin: 10px auto 0;
+  }
+
+  .settings-header {
+    padding: 17px 19px;
+  }
+
+  .settings-content {
+    padding: 5px 19px 20px;
+  }
+}
+/* AI Markdown formatting */
+.message.assistant .bubble h1,
+.message.assistant .bubble h2,
+.message.assistant .bubble h3 {
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 20px 0 9px;
+}
+
+.message.assistant .bubble h1 { font-size: 1.4rem; }
+.message.assistant .bubble h2 { font-size: 1.2rem; }
+.message.assistant .bubble h3 { font-size: 1.05rem; }
+
+.message.assistant .bubble p {
+  margin: 0 0 13px;
+}
+
+.message.assistant .bubble strong {
+  font-weight: 700;
+  color: #183b2b;
+}
+
+.message.assistant .bubble em {
+  font-style: italic;
+}
+
+.message.assistant .bubble ul,
+.message.assistant .bubble ol {
+  padding-left: 25px;
+  margin: 9px 0 15px;
+}
+
+.message.assistant .bubble li {
+  padding-left: 3px;
+  margin: 5px 0;
+}
+
+.message.assistant .bubble blockquote {
+  border-left: 3px solid var(--green);
+  padding: 9px 15px;
+  margin: 12px 0;
+  background: #f0f6f2;
+  border-radius: 0 9px 9px 0;
+  color: #52645a;
+}
+
+.message.assistant .bubble code {
+  background: #edf1ef;
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-family: Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.message.assistant .bubble pre {
+  background: #17251e;
+  color: #e7f1eb;
+  padding: 15px;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.message.assistant .bubble pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.message.assistant .bubble hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 18px 0;
+}
+
+.message.assistant .bubble table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 0.86rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.message.assistant .bubble th,
+.message.assistant .bubble td {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.message.assistant .bubble th {
+  background: #edf5f0;
+  font-weight: 700;
 }
   </style>
 </head>
@@ -936,59 +1082,74 @@
       </div>
     </main>
     <div class="settings-overlay" id="settingsOverlay">
-  <div class="settings-panel">
+  <div class="settings-panel" role="dialog"
+       aria-modal="true" aria-labelledby="settingsTitle">
+
+    <div class="settings-handle"></div>
+
     <div class="settings-header">
       <div>
-        <h2>Personalisation</h2>
+        <h2 id="settingsTitle">Personalisation</h2>
         <p>Customise how Noor AI responds to you.</p>
       </div>
-      <button id="closeSettings" type="button" aria-label="Close settings">×</button>
+      <button id="closeSettings" type="button"
+              aria-label="Close settings">×</button>
     </div>
 
-    <label for="responseLength">Response length</label>
-    <select id="responseLength">
-      <option value="concise">Concise</option>
-      <option value="balanced" selected>Balanced</option>
-      <option value="detailed">Detailed</option>
-    </select>
+    <div class="settings-content">
 
-    <label for="responseTone">Tone</label>
-    <select id="responseTone">
-      <option value="friendly">Friendly</option>
-      <option value="academic">Academic</option>
-      <option value="traditional">Traditional</option>
-      <option value="conversational">Conversational</option>
-    </select>
+      <section class="setting-section">
+        <h3>Response length</h3>
+        <div class="setting-options">
+          <button data-setting="length" data-value="concise">Concise</button>
+          <button data-setting="length" data-value="balanced">Balanced</button>
+          <button data-setting="length" data-value="detailed">Detailed</button>
+        </div>
+      </section>
 
-    <label for="responseFormat">Formatting</label>
-    <select id="responseFormat">
-      <option value="automatic">Automatic</option>
-      <option value="paragraphs">Prefer paragraphs</option>
-      <option value="bullets">Prefer bullet points</option>
-    </select>
+      <section class="setting-section">
+        <h3>Tone</h3>
+        <div class="setting-options">
+          <button data-setting="tone" data-value="friendly">Friendly</button>
+          <button data-setting="tone" data-value="academic">Academic</button>
+          <button data-setting="tone" data-value="traditional">Traditional</button>
+          <button data-setting="tone" data-value="conversational">Conversational</button>
+        </div>
+      </section>
 
-    <label for="followUp">Follow-up questions</label>
-    <select id="followUp">
-      <option value="useful">Only when useful</option>
-      <option value="usually">Usually ask one</option>
-      <option value="never">Don't ask</option>
-    </select>
+      <section class="setting-section">
+        <h3>Formatting</h3>
+        <div class="setting-options">
+          <button data-setting="format" data-value="automatic">Automatic</button>
+          <button data-setting="format" data-value="paragraphs">Paragraphs</button>
+          <button data-setting="format" data-value="bullets">Bullets</button>
+        </div>
+      </section>
 
-    <label for="customInstructions">Custom instructions</label>
-    <textarea
-      id="customInstructions"
-      maxlength="1500"
-      placeholder="Tell Noor AI how you would like it to respond. For example: Explain concepts simply, avoid unnecessary lists, and use examples from everyday life."
-    ></textarea>
+      <section class="setting-section">
+        <h3>Follow-up questions</h3>
+        <div class="setting-options">
+          <button data-setting="followUp" data-value="useful">When useful</button>
+          <button data-setting="followUp" data-value="usually">Usually</button>
+          <button data-setting="followUp" data-value="never">Never</button>
+        </div>
+      </section>
 
-    <p class="settings-note">
-      These preferences apply to future responses. They do not override Noor AI's religious accuracy or source requirements.
-    </p>
+      <section class="setting-section">
+        <h3>Custom instructions</h3>
+        <p>Additional instructions for Noor AI.</p>
+        <textarea id="customInstructions"
+          maxlength="1500"
+          placeholder="Tell Noor AI how you would like it to respond..."></textarea>
+      </section>
+
+    </div>
 
     <div class="settings-actions">
       <button id="resetSettings" type="button">Reset</button>
       <button id="saveSettings" type="button">Save preferences</button>
     </div>
+
   </div>
 </div>
   </div>
@@ -1016,16 +1177,16 @@
       var sidebarClose = document.getElementById('sidebarClose');
       var overlay = document.getElementById('overlay');
       var suggestions = document.getElementById('suggestions');
-      var settingsBtn = document.getElementById('settingsBtn');
-var settingsOverlay = document.getElementById('settingsOverlay');
 
+
+
+      
+     var settingsBtn = document.getElementById('settingsBtn');
+var settingsOverlay = document.getElementById('settingsOverlay');
 var SETTINGS_KEY = 'noor_ai_preferences_v1';
 
 var preferenceElements = {
-  length: document.getElementById('responseLength'),
-  tone: document.getElementById('responseTone'),
-  format: document.getElementById('responseFormat'),
-  followUp: document.getElementById('followUp'),
+  length: document.getElementById('customInstructions'),
   custom: document.getElementById('customInstructions')
 };
 
@@ -1051,50 +1212,67 @@ function loadPreferences() {
 var preferences = loadPreferences();
 
 function populateSettings() {
-  preferenceElements.length.value = preferences.length;
-  preferenceElements.tone.value = preferences.tone;
-  preferenceElements.format.value = preferences.format;
-  preferenceElements.followUp.value = preferences.followUp;
-  preferenceElements.custom.value = preferences.custom;
+  document.querySelectorAll('[data-setting]').forEach(function(button) {
+    var selected =
+      preferences[button.dataset.setting] === button.dataset.value;
+
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  });
+
+  document.getElementById('customInstructions').value =
+    preferences.custom || '';
 }
 
-function savePreferences() {
-  preferences = {
-    length: preferenceElements.length.value,
-    tone: preferenceElements.tone.value,
-    format: preferenceElements.format.value,
-    followUp: preferenceElements.followUp.value,
-    custom: preferenceElements.custom.value.trim().slice(0, 1500)
-  };
-
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(preferences));
-
-  settingsOverlay.classList.remove('open');
-}
-
-settingsBtn.addEventListener('click', function () {
+function openSettings() {
   populateSettings();
   settingsOverlay.classList.add('open');
-});
+  document.body.style.overflow = 'hidden';
+}
 
-document.getElementById('closeSettings').addEventListener('click', function () {
+function closeSettings() {
   settingsOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+settingsBtn.addEventListener('click', openSettings);
+
+document.getElementById('closeSettings')
+  .addEventListener('click', closeSettings);
+
+settingsOverlay.addEventListener('click', function(e) {
+  if (e.target === settingsOverlay) closeSettings();
 });
 
-document.getElementById('saveSettings').addEventListener('click', savePreferences);
-
-document.getElementById('resetSettings').addEventListener('click', function () {
-  preferences = defaultPreferences();
-  populateSettings();
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeSettings();
 });
 
-settingsOverlay.addEventListener('click', function (e) {
-  if (e.target === settingsOverlay) {
-    settingsOverlay.classList.remove('open');
-  }
+document.querySelectorAll('[data-setting]').forEach(function(button) {
+  button.addEventListener('click', function() {
+    preferences[this.dataset.setting] = this.dataset.value;
+    populateSettings();
+  });
 });
+
+document.getElementById('saveSettings')
+  .addEventListener('click', function() {
+    preferences.custom =
+      document.getElementById('customInstructions').value.trim();
+
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(preferences));
+    closeSettings();
+  });
+
+document.getElementById('resetSettings')
+  .addEventListener('click', function() {
+    preferences = defaultPreferences();
+    populateSettings();
+  });
 
 populateSettings();
+
+
 var activeRequestController = null;
 var generationCancelled = false;
       var chats = loadChats();
@@ -1146,23 +1324,22 @@ var generationCancelled = false;
       }
 
       function clean(text) {
-        var s = String(text || '').replace(/\r\n?/g, '\n');
-        s = s.replace(/[\u00A0\u2007\u202F\u2009\u200A]/g, ' ');
-        s = s.replace(/[\u2010\u2011\u2012\u2013\u2014\u2015]/g, '-');
-        s = s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
-        s = s.replace(/^\s{0,3}#{1,6}\s*/gm, '');
-        s = s.replace(/\*\*(.*?)\*\*/g, '$1').replace(/__(.*?)__/g, '$1');
-        s = s.replace(/`([^`]+)`/g, '$1');
-        s = s.split('\n').map(function (line) {
-          var t = line.trim();
-          if (/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(t)) return '';
-          if (t.indexOf('|') > -1 && /^\|?.*\|.*\|?$/.test(t)) {
-            return t.split('|').map(function (x) { return x.trim(); }).filter(Boolean).join(' - ');
-          }
-          return line;
-        }).join('\n');
-        return s.replace(/\n{3,}/g, '\n\n').trim();
-      }
+  return String(text || '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u00A0\u2007\u202F\u2009\u200A]/g, ' ')
+    .trim();
+}
+
+function renderMarkdown(text) {
+  var source = clean(text);
+
+  var html = marked.parse(source, {
+    gfm: true,
+    breaks: true
+  });
+
+  return DOMPurify.sanitize(html);
+}
 
       function scrollToBottom(smooth) {
         requestAnimationFrame(function () {
@@ -1203,8 +1380,17 @@ var generationCancelled = false;
         body.className = 'msg-body';
         var bubble = document.createElement('div');
         bubble.className = 'bubble';
-        var finalText = role === 'user' ? String(content || '') : clean(content);
-        bubble.textContent = animate ? '' : finalText;
+        var finalText = role === 'user'
+  ? String(content || '')
+  : clean(content);
+
+if (role === 'user') {
+  bubble.textContent = finalText;
+} else if (animate) {
+  bubble.textContent = '';
+} else {
+  bubble.innerHTML = renderMarkdown(finalText);
+}
         body.appendChild(bubble);
         row.appendChild(body);
 
@@ -1246,20 +1432,29 @@ var generationCancelled = false;
       }
 
       function revealText(el, text) {
-        var i = 0;
-        var chunk = 3;
-        function step() {
-          i += chunk;
-          el.textContent = text.slice(0, i);
-          if (chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight < 120) {
-            chatScroll.scrollTop = chatScroll.scrollHeight;
-          }
-          if (i < text.length) {
-            requestAnimationFrame(step);
-          }
-        }
-        requestAnimationFrame(step);
+  var i = 0;
+  var chunk = 4;
+
+  function step() {
+    i += chunk;
+
+    if (i < text.length) {
+      el.textContent = text.slice(0, i);
+
+      if (chatScroll.scrollHeight - chatScroll.scrollTop -
+          chatScroll.clientHeight < 120) {
+        chatScroll.scrollTop = chatScroll.scrollHeight;
       }
+
+      requestAnimationFrame(step);
+    } else {
+      el.innerHTML = renderMarkdown(text);
+      scrollToBottom(false);
+    }
+  }
+
+  requestAnimationFrame(step);
+}
 
 function appendTyping() {
   var row = document.createElement('div');
@@ -1717,12 +1912,15 @@ async function sendMessage(text) {
   }).length;
 
   if (userCount >= 20) {
-    alert(
-      'This conversation has reached its 20-message limit. ' +
-      'Please start a new chat to continue.'
-    );
-    return;
-  }
+  appendMessageNode(
+    'assistant',
+    'This conversation has reached its 20-message limit. Please start a new chat to continue.',
+    true,
+    false
+  );
+
+  return;
+}
 
   busy = true;
   generationCancelled = false;
@@ -1833,18 +2031,11 @@ if (relevantHadiths.length > 0) {
     if (generationCancelled) return;
 
     if (!res.ok) {
-      var errMsg = data.error ||
-        'The AI service is unavailable right now. Please try again.';
+  var errMsg = data.error ||
+    'The AI service is unavailable right now. Please try again.';
 
-      chat.messages.push({
-        role: 'assistant',
-        content: errMsg
-      });
-
-      saveChats();
-      appendMessageNode('assistant', errMsg, true, false);
-      setStatus('Unavailable', 'err');
-
+  appendMessageNode('assistant', errMsg, true, false);
+  setStatus('Unavailable', 'err');
     } else {
       var reply = data.reply
         ? String(data.reply)
@@ -1868,12 +2059,6 @@ if (relevantHadiths.length > 0) {
     } else {
       var offline = 'Could not reach the AI service. Please check your connection and try again.';
 
-      chat.messages.push({
-        role: 'assistant',
-        content: offline
-      });
-
-      saveChats();
       appendMessageNode('assistant', offline, true, false);
       setStatus('Offline', 'err');
     }

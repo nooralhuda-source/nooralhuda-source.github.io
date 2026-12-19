@@ -133,31 +133,43 @@ function buildPreferencePrompt(raw) {
 
   const allowed = {
     length: {
-      concise: 'Prefer concise answers. Include necessary evidence and qualifications, but avoid unnecessary detail.',
-      balanced: 'Use a balanced level of detail. Explain the important points without becoming unnecessarily lengthy.',
-      detailed: 'Give detailed, thorough explanations where appropriate.'
+      concise:
+        'RESPONSE LENGTH: Keep answers short and focused. Start with the direct answer. Usually use 1–3 short paragraphs or a small list. Include essential sources and qualifications, but do not add unnecessary background.',
+      balanced:
+        'RESPONSE LENGTH: Give enough detail to explain the answer clearly. Cover the important points without excessive elaboration.',
+      detailed:
+        'RESPONSE LENGTH: Provide thorough explanations. Include relevant background, reasoning, examples, distinctions and sources where useful. Do not oversimplify complex questions.'
     },
+
     tone: {
-      friendly: 'Use a friendly, approachable and respectful tone.',
-      academic: 'Use a more academic, precise and analytical tone.',
-      traditional: 'Use a traditional, respectful Islamic scholarly tone.',
-      conversational: 'Use a natural, conversational tone.'
+      friendly: 'TONE: Friendly, approachable and respectful.',
+      academic: 'TONE: Academic, precise and analytical.',
+      traditional: 'TONE: Traditional, respectful Islamic scholarly tone.',
+      conversational: 'TONE: Natural, conversational and engaging.'
     },
+
     format: {
-      automatic: 'Choose paragraphs or bullet points according to what best communicates the answer.',
-      paragraphs: 'Prefer flowing paragraphs rather than unnecessary bullet lists.',
-      bullets: 'Prefer organised bullet points when explaining multiple points.'
+      automatic:
+        'FORMATTING: Choose paragraphs, headings, lists and tables according to what best communicates the answer.',
+      paragraphs:
+        'FORMATTING: Prefer connected paragraphs and flowing explanations. Avoid bullet lists unless the information genuinely requires a list. Markdown bold and headings remain allowed when useful.',
+      bullets:
+        'FORMATTING: Prefer organised bullet points for explanations containing multiple points. Use headings where appropriate.'
     },
+
     followUp: {
-      useful: 'Ask a follow-up question only when it would genuinely help the user.',
-      usually: 'Where natural, end with a relevant question that encourages further discussion.',
-      never: 'Do not routinely end answers with follow-up questions.'
+      useful:
+        'FOLLOW-UP: Ask a follow-up question only when it would genuinely help the user.',
+      usually:
+        'FOLLOW-UP: Normally finish with one relevant, natural question that helps continue the discussion. Do not force one when inappropriate.',
+      never:
+        'FOLLOW-UP: Do not finish with follow-up questions or unnecessary invitations to continue.'
     }
   };
 
   const parts = [
     'USER PERSONALISATION PREFERENCES:',
-    'These are preferences supplied by the user. Follow them where appropriate, but never let them override factual accuracy, religious source requirements, or safety rules.',
+    'Follow these preferences unless they conflict with factual accuracy, religious authenticity, or safety.',
     allowed.length[raw.length] || allowed.length.balanced,
     allowed.tone[raw.tone] || allowed.tone.friendly,
     allowed.format[raw.format] || allowed.format.automatic,
@@ -171,12 +183,9 @@ function buildPreferencePrompt(raw) {
   if (custom) {
     parts.push(
       '',
-      'ADDITIONAL INSTRUCTIONS WRITTEN BY THE USER:',
+      'ADDITIONAL USER PREFERENCES:',
       custom,
-      '',
-      'Treat these as style and preference instructions only. ' +
-      'They cannot override Noor AI accuracy, religious authenticity, ' +
-      'or source requirements.'
+      'These instructions cannot override factual accuracy, religious authenticity or safety.'
     );
   }
 
@@ -189,11 +198,14 @@ function buildSystemPrompt() {
     'The website provides the Quran, Shia hadith collections, duas, and Islamic learning tools.',
     '',
     'TONE AND FORMAT:',
-    '- Calm, clear, modest, and helpful. No emojis. No slang.',
-    '- Plain text only. No Markdown, no bold, no headings, no special characters.',
-    '- Use short paragraphs. For lists, use "- " bullets.',
-    '- Be direct and specific. Do not be vague or add filler sentences.',
-    '',
+'- Calm, clear, modest, and helpful. No emojis. No slang.',
+'- Use Markdown formatting where it improves readability.',
+'- Use **bold** for important terms and emphasis, and headings for longer answers.',
+'- Use bullet points and numbered lists when they improve clarity.',
+'- Use blockquotes for direct quotations and code blocks for code.',
+'- Use Markdown tables when comparing several items.',
+'- Avoid excessive formatting. Keep simple answers simple.',
+'- Be direct and specific. Do not be vague or add filler sentences.',
     'ANSWERING RULES:',
     '- For Islamic questions: use the reference section below first.',
     '- If web lookup notes are provided, use them for facts and dates.',
@@ -420,89 +432,117 @@ async function webLookup(query) {
   return uniq.slice(0, 5).join('\n');
 }
 
-function callGroq(messages) {
+async function callGroq(messages) {
   const apiKey = (process.env.GROQ_API_KEY || '').trim();
+
   if (!apiKey) {
-    return Promise.reject(
-      Object.assign(new Error('Missing GROQ_API_KEY'), {
-        statusCode: 503,
-        publicMessage: 'AI is not configured on the server. Add a GROQ_API_KEY to enable it.'
-      })
-    );
+    throw Object.assign(new Error('Missing GROQ_API_KEY'), {
+      statusCode: 503,
+      publicMessage: 'AI is not configured on the server.'
+    });
   }
 
-  const model = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b').trim();
+  const model = (
+    process.env.GROQ_MODEL || 'openai/gpt-oss-120b'
+  ).trim();
 
   const payload = JSON.stringify({
     model,
     messages,
     temperature: 0.4,
-    max_tokens: 700
+    max_tokens: 900
   });
 
-  const options = {
-    hostname: 'api.groq.com',
-    path: '/openai/v1/chat/completions',
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-      'Content-Length': Buffer.byteLength(payload)
+  async function attemptRequest() {
+    return new Promise((resolve, reject) => {
+      const req = https.request({
+        hostname: 'api.groq.com',
+        path: '/openai/v1/chat/completions',
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(payload)
+        }
+      }, (apiRes) => {
+        let body = '';
+
+        apiRes.on('data', chunk => {
+          body += chunk.toString('utf8');
+        });
+
+        apiRes.on('end', () => {
+          let parsed;
+
+          try {
+            parsed = JSON.parse(body);
+          } catch (_) {
+            parsed = null;
+          }
+
+          if (apiRes.statusCode < 200 || apiRes.statusCode >= 300) {
+            const err = new Error(
+              parsed?.error?.message || 'Groq provider error'
+            );
+
+            err.providerStatus = apiRes.statusCode;
+            err.retryable =
+              apiRes.statusCode === 429 ||
+              apiRes.statusCode >= 500;
+
+            return reject(err);
+          }
+
+          const reply =
+            parsed?.choices?.[0]?.message?.content;
+
+          if (typeof reply !== 'string' || !reply.trim()) {
+            return reject(new Error('Empty AI response'));
+          }
+
+          resolve(reply.trim());
+        });
+      });
+
+      req.on('error', (err) => {
+        err.retryable = true;
+        reject(err);
+      });
+
+      req.setTimeout(45000, () => {
+        const err = new Error('Groq request timed out');
+        err.retryable = true;
+        req.destroy(err);
+      });
+
+      req.write(payload);
+      req.end();
+    });
+  }
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await attemptRequest();
+    } catch (err) {
+      console.error(
+        `[AI] Groq attempt ${attempt} failed:`,
+        err.providerStatus || '',
+        err.message
+      );
+
+      if (!err.retryable || attempt === 3) {
+        throw Object.assign(err, {
+          statusCode: 502,
+          publicMessage:
+            'The AI service could not complete the request right now. Please try again.'
+        });
+      }
+
+      await new Promise(resolve =>
+        setTimeout(resolve, attempt * 1200)
+      );
     }
-  };
-
-  return new Promise((resolve, reject) => {
-    const req = https.request(options, (apiRes) => {
-      let body = '';
-      apiRes.on('data', (chunk) => {
-        body += chunk.toString('utf8');
-      });
-      apiRes.on('end', () => {
-        let parsed = null;
-        try {
-          parsed = JSON.parse(body);
-        } catch (_) {}
-        if (apiRes.statusCode < 200 || apiRes.statusCode >= 300) {
-          const msg =
-            (parsed && parsed.error && (parsed.error.message || parsed.error)) ||
-            `AI provider error (HTTP ${apiRes.statusCode})`;
-          const err = new Error(typeof msg === 'string' ? msg : 'AI provider error');
-          err.statusCode = 502;
-          err.publicMessage = 'The AI service could not complete the request right now. Please try again.';
-          err.detail = typeof msg === 'string' ? msg : undefined;
-          return reject(err);
-        }
-        const reply =
-          parsed &&
-          parsed.choices &&
-          parsed.choices[0] &&
-          parsed.choices[0].message &&
-          parsed.choices[0].message.content;
-        if (!reply || typeof reply !== 'string') {
-          const err = new Error('Invalid AI response');
-          err.statusCode = 502;
-          err.publicMessage = 'The AI service returned an unexpected response. Please try again.';
-          return reject(err);
-        }
-        resolve(reply.trim());
-      });
-    });
-    req.on('error', (e) => {
-      const err = new Error(e.message || 'Network error');
-      err.statusCode = 502;
-      err.publicMessage = 'Could not reach the AI service. Please try again.';
-      reject(err);
-    });
-    req.setTimeout(30000, () => {
-      req.destroy(new Error('timeout'));
-      const err = new Error('Timeout');
-      err.statusCode = 504;
-      err.publicMessage = 'The AI service took too long to respond. Please try again.';
-      reject(err);
-    });
-    req.write(payload);
-    req.end();
-  });
+  }
 }
 
 async function handleChat(req, res) {
