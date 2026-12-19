@@ -1087,7 +1087,40 @@ async function loadHadithDatabase() {
         hadithVectors = combined;
         return hadithVectors;
       }
+let semanticModelPromise = null;
 
+function loadSemanticModel() {
+
+  if (!semanticModelPromise) {
+
+    semanticModelPromise = (async function() {
+
+      console.log('[Noor AI] Loading semantic embedding model...');
+
+      const { pipeline, env } = await import(
+        'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'
+      );
+
+      env.allowLocalModels = false;
+
+      const model = await pipeline(
+        'feature-extraction',
+        'Xenova/multilingual-e5-small',
+        {
+          dtype: 'q8'
+        }
+      );
+
+      console.log('[Noor AI] Semantic embedding model loaded.');
+
+      return model;
+
+    })();
+
+  }
+
+  return semanticModelPromise;
+}
 async function searchHadithDatabase(question) {
   try {
     const database = await loadHadithDatabase();
