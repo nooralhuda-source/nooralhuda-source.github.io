@@ -960,35 +960,31 @@ async function loadHadithDatabase() {
   }
 
   async function fetchWithRetry(file, attempts = 4) {
-
     for (var attempt = 1; attempt <= attempts; attempt++) {
-
       try {
-        var response = await fetch(file, {
-          cache: 'no-cache'
-        });
+        var response = await fetch(file, { cache: 'no-cache' });
 
         if (!response.ok) {
           throw new Error('HTTP ' + response.status);
         }
 
-        return await response.json();
+        var records = await response.json();
+
+        if (!Array.isArray(records)) {
+          throw new Error('Invalid JSON database file: ' + file);
+        }
+
+        return records;
 
       } catch (error) {
-
         console.warn(
-          '[Noor AI] Database download attempt ' +
-          attempt + '/' + attempts +
-          ' failed: ' + file,
+          '[Noor AI] Download attempt ' +
+          attempt + '/' + attempts + ' failed:',
+          file,
           error
         );
 
-        if (attempt === attempts) {
-          throw new Error(
-            'Could not load ' + file + ' after ' +
-            attempts + ' attempts.'
-          );
-        }
+        if (attempt === attempts) throw error;
 
         await new Promise(function(resolve) {
           setTimeout(resolve, attempt * 1500);
@@ -1000,7 +996,6 @@ async function loadHadithDatabase() {
   var allHadiths = [];
 
   for (var start = 0; start < files.length; start += 3) {
-
     var batch = files.slice(start, start + 3);
 
     var results = await Promise.all(
@@ -1010,26 +1005,17 @@ async function loadHadithDatabase() {
     );
 
     results.forEach(function(records) {
-
-      if (!Array.isArray(records)) {
-        throw new Error('Invalid hadith JSON file.');
-      }
-
       allHadiths = allHadiths.concat(records);
-
     });
 
     console.log(
-      '[Noor AI] Loaded ' +
-      allHadiths.length +
-      ' hadiths so far.'
+      '[Noor AI] Loaded ' + allHadiths.length + ' hadiths so far.'
     );
   }
 
   if (allHadiths.length !== 32531) {
     throw new Error(
-      'Expected 32531 hadiths but loaded ' +
-      allHadiths.length
+      'Expected 32531 hadiths but loaded ' + allHadiths.length
     );
   }
 
@@ -1042,58 +1028,78 @@ async function loadHadithDatabase() {
 
   return hadithDatabase;
 }
-      async function loadHadithVectors(database) {
-        if (hadithVectors) return hadithVectors;
 
-        const parts = [];
-        const totalFiles = Math.ceil(database.length / VECTOR_CHUNK_SIZE);
 
-        for (let start = 1; start <= totalFiles; start += 6) {
-          const batch = [];
-          for (let i = start; i < Math.min(start + 6, totalFiles + 1); i++) {
-            batch.push(
-              fetch('database/vectors_' + String(i).padStart(3, '0') + '.bin').then(async (response) => {
-                if (!response.ok) {
-                  throw new Error('Vector file missing: ' + i);
-                }
-                const buf = await response.arrayBuffer();
-                if (buf.byteLength % 4 !== 0) {
-                  throw new Error('Invalid byte length for vector file: ' + i);
-                }
-                return new Float32Array(buf);
-              })
-            );
+async function loadHadithVectors(database) {
+  if (hadithVectors) return hadithVectors;
+
+  const parts = [];
+  const totalFiles = Math.ceil(database.length / VECTOR_CHUNK_SIZE);
+
+  for (let start = 1; start <= totalFiles; start += 6) {
+    const batch = [];
+
+    for (let i = start; i < Math.min(start + 6, totalFiles + 1); i++) {
+      batch.push(
+        fetch(
+          'database/vectors_' + String(i).padStart(3, '0') + '.bin'
+        ).then(async function(response) {
+          if (!response.ok) {
+            throw new Error('Vector file ' + i + ' failed: HTTP ' + response.status);
           }
-          const results = await Promise.all(batch);
-          parts.push(...results);
-        }
 
-        const expectedLen = database.length * VECTOR_DIM;
-        const combined = new Float32Array(expectedLen);
-        let offset = 0;
+          const buf = await response.arrayBuffer();
 
-        for (const part of parts) {
-          if (offset + part.length > expectedLen) {
-            throw new Error('Semantic vector count exceeds hadith count.');
+          if (buf.byteLength % 4 !== 0) {
+            throw new Error('Invalid vector file size: ' + i);
           }
-          combined.set(part, offset);
-          offset += part.length;
-        }
 
-        if (offset !== expectedLen) {
-          throw new Error('Semantic vector count does not match hadith count.');
-        }
+          return new Float32Array(buf);
+        })
+      );
+    }
 
-        hadithVectors = combined;
-        return hadithVectors;
-      }
+    const results = await Promise.all(batch);
+    parts.push(...results);
+  }
+
+  const expectedLen = database.length * VECTOR_DIM;
+  const combined = new Float32Array(expectedLen);
+  let offset = 0;
+
+  for (const part of parts) {
+    if (offset + part.length > expectedLen) {
+      throw new Error('Vector count exceeds expected database size.');
+    }
+
+    combined.set(part, offset);
+    offset += part.length;
+  }
+
+  if (offset !== expectedLen) {
+    throw new Error(
+      'Vector count mismatch. Expected ' + expectedLen +
+      ', received ' + offset
+    );
+  }
+
+  hadithVectors = combined;
+
+  console.log('[VECTOR TEST] Actual vector count:', combined.length);
+  console.log('[VECTOR TEST] Expected vector count:', expectedLen);
+  console.log('[VECTOR TEST] Correct:', combined.length === expectedLen);
+  console.log(
+    '[VECTOR TEST] First 10 database values:',
+    Array.from(combined.slice(0, 10))
+  );
+
+  return hadithVectors;
+}
+
 
 function loadSemanticModel() {
-
   if (!semanticModelPromise) {
-
     semanticModelPromise = (async function() {
-
       console.log('[Noor AI] Loading semantic embedding model...');
 
       const { pipeline, env } = await import(
@@ -1105,21 +1111,22 @@ function loadSemanticModel() {
       const model = await pipeline(
         'feature-extraction',
         'Xenova/multilingual-e5-small',
-        {
-          dtype: 'q8'
-        }
+        { dtype: 'q8' }
       );
 
       console.log('[Noor AI] Semantic embedding model loaded.');
 
       return model;
-
-    })();
-
+    })().catch(function(error) {
+      semanticModelPromise = null;
+      throw error;
+    });
   }
 
   return semanticModelPromise;
 }
+
+
 async function searchHadithDatabase(question) {
   try {
     const database = await loadHadithDatabase();
@@ -1132,25 +1139,25 @@ async function searchHadithDatabase(question) {
       loadHadithVectors(database),
       loadSemanticModel()
     ]);
-console.log('[VECTOR TEST] Actual vector count:', vectors.length);
 
-console.log(
-  '[VECTOR TEST] Expected vector count:',
-  database.length * 384
-);
+    // Generate the embedding for the user's question.
+    const output = await model('query: ' + question, {
+      pooling: 'mean',
+      normalize: true
+    });
 
-console.log(
-  '[VECTOR TEST] Correct:',
-  vectors.length === database.length * 384
-);
+    const queryVector = output.data;
 
-console.log(
-  '[VECTOR TEST] First 10 database values:',
-  Array.from(vectors.slice(0, 10))
-);
+    console.log('[Noor AI] Semantic model working.');
+    console.log('[Noor AI] Query vector dimensions:', queryVector.length);
+    console.log('[Noor AI] Hadith records:', database.length);
 
-    if (!queryVector || queryVector.length !== VECTOR_DIM) {
+    if (queryVector.length !== VECTOR_DIM) {
       throw new Error('Invalid query embedding dimensions.');
+    }
+
+    if (vectors.length !== database.length * VECTOR_DIM) {
+      throw new Error('Hadith and vector counts do not match.');
     }
 
     const scored = [];
@@ -1169,27 +1176,31 @@ console.log(
       });
     }
 
-    scored.sort((a, b) => b.score - a.score);
+    scored.sort(function(a, b) {
+      return b.score - a.score;
+    });
+
     console.log('[Noor AI] Top semantic search results:');
 
-console.table(
-  scored.slice(0, 5).map(item => ({
-    book: item.hadith.book,
-    hadith_id: item.hadith.original_id,
-    score: item.score,
-    text: (item.hadith.english_text || '').substring(0, 100)
-  }))
-);
-
-    return scored.slice(0, 5).map(item => item.hadith);
-
-  } catch (err) {
-    console.error(
-      '[Noor AI] Semantic search failed:',
-      err
+    console.table(
+      scored.slice(0, 10).map(function(item) {
+        return {
+          book: item.hadith.book,
+          volume: item.hadith.volume,
+          hadith_id: item.hadith.original_id,
+          score: item.score,
+          text: (item.hadith.english_text || '').substring(0, 150)
+        };
+      })
     );
 
-    // Allow the next question to retry.
+    return scored.slice(0, 5).map(function(item) {
+      return item.hadith;
+    });
+
+  } catch (err) {
+    console.error('[Noor AI] Semantic search failed:', err);
+
     hadithVectors = null;
     semanticModelPromise = null;
 
