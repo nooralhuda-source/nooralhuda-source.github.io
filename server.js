@@ -131,49 +131,60 @@ function normalizeMessages(rawMessages) {
 function buildPreferencePrompt(raw) {
   if (!raw || typeof raw !== 'object') return '';
 
-  const allowed = {
-    length: {
-      concise:
-        'RESPONSE LENGTH: Keep answers short and focused. Start with the direct answer. Usually use 1–3 short paragraphs or a small list. Include essential sources and qualifications, but do not add unnecessary background.',
-      balanced:
-        'RESPONSE LENGTH: Give enough detail to explain the answer clearly. Cover the important points without excessive elaboration.',
-      detailed:
-        'RESPONSE LENGTH: Provide thorough explanations. Include relevant background, reasoning, examples, distinctions and sources where useful. Do not oversimplify complex questions.'
-    },
+  const lengthInstructions = {
+    concise:
+      'RESPONSE LENGTH: Be concise. Aim for 1–3 short paragraphs unless the question genuinely requires more. Give the direct answer and essential evidence only.',
 
-    tone: {
-      friendly: 'TONE: Friendly, approachable and respectful.',
-      academic: 'TONE: Academic, precise and analytical.',
-      traditional: 'TONE: Traditional, respectful Islamic scholarly tone.',
-      conversational: 'TONE: Natural, conversational and engaging.'
-    },
+    balanced:
+      'RESPONSE LENGTH: Give a balanced answer. Explain the important points with enough context and evidence, but avoid unnecessary detail.',
 
-    format: {
-      automatic:
-        'FORMATTING: Choose paragraphs, headings, lists and tables according to what best communicates the answer.',
-      paragraphs:
-        'FORMATTING: Prefer connected paragraphs and flowing explanations. Avoid bullet lists unless the information genuinely requires a list. Markdown bold and headings remain allowed when useful.',
-      bullets:
-        'FORMATTING: Prefer organised bullet points for explanations containing multiple points. Use headings where appropriate.'
-    },
+    detailed:
+      'RESPONSE LENGTH: Give a detailed and thorough answer. Explain the reasoning, relevant context, important distinctions and supporting evidence. Use several paragraphs or clearly organised sections when appropriate. Do not give an overly brief answer to a question that deserves explanation.'
+  };
 
-    followUp: {
-      useful:
-        'FOLLOW-UP: Ask a follow-up question only when it would genuinely help the user.',
-      usually:
-        'FOLLOW-UP: Normally finish with one relevant, natural question that helps continue the discussion. Do not force one when inappropriate.',
-      never:
-        'FOLLOW-UP: Do not finish with follow-up questions or unnecessary invitations to continue.'
-    }
+  const toneInstructions = {
+    friendly:
+      'TONE: Friendly, approachable, respectful and clear.',
+
+    academic:
+      'TONE: Academic, precise, analytical and carefully qualified.',
+
+    traditional:
+      'TONE: Traditional, respectful and appropriate to Islamic scholarly discussion.',
+
+    conversational:
+      'TONE: Natural, conversational and human. Avoid sounding robotic or excessively formal.'
+  };
+
+  const formatInstructions = {
+    automatic:
+      'FORMATTING: Choose the clearest presentation for the question. Use compact paragraphs, headings, bullets or tables only when useful.',
+
+    paragraphs:
+      'FORMATTING: Prefer connected, flowing paragraphs. Avoid unnecessary bullet lists, numbered lists and tables. Use headings only when an answer is long enough to need sections.',
+
+    bullets:
+      'FORMATTING: Prefer organised bullet points when explaining several ideas. Use short introductory paragraphs where helpful. Do not force every sentence into a bullet.'
+  };
+
+  const followUpInstructions = {
+    useful:
+      'FOLLOW-UP QUESTIONS: Ask a follow-up only when it would genuinely help the user.',
+
+    usually:
+      'FOLLOW-UP QUESTIONS: Usually end with one relevant question that naturally continues the discussion.',
+
+    never:
+      'FOLLOW-UP QUESTIONS: Do not end with a follow-up question. Only ask one if essential information is missing and the question cannot otherwise be answered.'
   };
 
   const parts = [
-    'USER PERSONALISATION PREFERENCES:',
-    'Follow these preferences unless they conflict with factual accuracy, religious authenticity, or safety.',
-    allowed.length[raw.length] || allowed.length.balanced,
-    allowed.tone[raw.tone] || allowed.tone.friendly,
-    allowed.format[raw.format] || allowed.format.automatic,
-    allowed.followUp[raw.followUp] || allowed.followUp.useful
+    'PERSONALISATION SETTINGS — FOLLOW THESE FOR THIS RESPONSE:',
+    '',
+    lengthInstructions[raw.length] || lengthInstructions.balanced,
+    toneInstructions[raw.tone] || toneInstructions.friendly,
+    formatInstructions[raw.format] || formatInstructions.automatic,
+    followUpInstructions[raw.followUp] || followUpInstructions.useful
   ];
 
   const custom = typeof raw.custom === 'string'
@@ -183,9 +194,12 @@ function buildPreferencePrompt(raw) {
   if (custom) {
     parts.push(
       '',
-      'ADDITIONAL USER PREFERENCES:',
+      'ADDITIONAL USER INSTRUCTIONS:',
       custom,
-      'These instructions cannot override factual accuracy, religious authenticity or safety.'
+      '',
+      'Apply these additional preferences where appropriate. ' +
+      'They must not override factual accuracy, religious authenticity, ' +
+      'or source requirements.'
     );
   }
 
@@ -198,13 +212,14 @@ function buildSystemPrompt() {
     'The website provides the Quran, Shia hadith collections, duas, and Islamic learning tools.',
     '',
     'TONE AND FORMAT:',
-'- Calm, clear, modest, and helpful. No emojis. No slang.',
-'- Use Markdown formatting where it improves readability.',
-'- Use **bold** for important terms and emphasis, and headings for longer answers.',
-'- Use bullet points and numbered lists when they improve clarity.',
-'- Use blockquotes for direct quotations and code blocks for code.',
-'- Use Markdown tables when comparing several items.',
-'- Avoid excessive formatting. Keep simple answers simple.',
+'- Use readable Markdown formatting when it improves clarity.',
+'- Use **bold** for important terms and *italics* sparingly.',
+'- Use headings when an answer has several distinct sections.',
+'- Use numbered lists for sequences and bullet lists for collections of points.',
+'- Use Markdown tables only when they genuinely make information easier to compare.',
+'- Keep paragraphs compact, normally 2–4 sentences.',
+'- Avoid excessive headings, bold text, empty lines and unnecessary formatting.',
+'- Do not turn every answer into a list or table.',
 '- Be direct and specific. Do not be vague or add filler sentences.',
     'ANSWERING RULES:',
     '- For Islamic questions: use the reference section below first.',
@@ -450,7 +465,7 @@ async function callGroq(messages) {
     model,
     messages,
     temperature: 0.4,
-    max_tokens: 900
+    max_tokens: 1400
   });
 
   async function attemptRequest() {

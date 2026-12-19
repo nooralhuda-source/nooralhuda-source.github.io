@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Noor AI - Noor Al Huda</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -982,6 +982,204 @@
   background: #edf5f0;
   font-weight: 700;
 }
+/* Tighter, more readable AI formatting */
+.message.assistant .bubble {
+  white-space: normal;
+  line-height: 1.65;
+}
+
+.message.assistant .bubble p {
+  margin: 0 0 7px;
+}
+
+.message.assistant .bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.message.assistant .bubble h1,
+.message.assistant .bubble h2,
+.message.assistant .bubble h3,
+.message.assistant .bubble h4,
+.message.assistant .bubble h5,
+.message.assistant .bubble h6 {
+  margin: 13px 0 5px;
+  line-height: 1.3;
+}
+
+.message.assistant .bubble ul,
+.message.assistant .bubble ol {
+  margin: 5px 0 8px;
+  padding-left: 23px;
+}
+
+.message.assistant .bubble li {
+  margin: 2px 0;
+  padding-left: 2px;
+}
+
+.message.assistant .bubble blockquote {
+  margin: 8px 0;
+  padding: 7px 12px;
+}
+
+.message.assistant .bubble hr {
+  margin: 11px 0;
+}
+
+/* Properly contained, swipeable tables */
+.table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 9px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.message.assistant .bubble table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.message.assistant .bubble th,
+.message.assistant .bubble td {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+  min-width: 105px;
+  max-width: 260px;
+  line-height: 1.45;
+}
+
+.message.assistant .bubble th {
+  background: #edf5f0;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .message.assistant .bubble {
+    font-size: 0.89rem;
+    line-height: 1.6;
+  }
+
+  .message.assistant .bubble p {
+    margin-bottom: 6px;
+  }
+
+  .message.assistant .bubble h1,
+  .message.assistant .bubble h2,
+  .message.assistant .bubble h3 {
+    margin-top: 11px;
+    margin-bottom: 4px;
+  }
+
+  .message.assistant .bubble table {
+    font-size: 0.76rem;
+  }
+
+  .message.assistant .bubble th,
+  .message.assistant .bubble td {
+    padding: 6px 8px;
+    min-width: 95px;
+    max-width: 190px;
+  }
+}
+/* Better Settings button */
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  min-height: 36px;
+  border: 1px solid #dce7e2;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #315b45;
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.settings-btn:hover {
+  background: #edf6f1;
+  border-color: #bcd3c7;
+}
+
+.settings-btn:active {
+  transform: scale(0.97);
+}
+
+.settings-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+@media (max-width: 600px) {
+  .settings-btn {
+    padding: 7px 11px;
+    min-height: 34px;
+    font-size: 0.75rem;
+    border-radius: 10px;
+  }
+
+  .settings-handle {
+    width: 48px;
+    height: 5px;
+    padding: 5px 0;
+    box-sizing: content-box;
+    background-clip: content-box;
+    cursor: grab;
+  }
+}
+/* Better phone and iPhone viewport handling */
+.app {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.main {
+  min-height: 0;
+}
+
+.chat-scroll {
+  padding-bottom: 190px;
+  scroll-padding-bottom: 190px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.composer-wrap {
+  bottom: 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 600px) {
+  .chat-scroll {
+    padding: 12px 12px 205px;
+    scroll-padding-bottom: 205px;
+  }
+
+  .composer-wrap {
+    padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .composer-note {
+    font-size: 0.62rem;
+    line-height: 1.35;
+    margin-top: 5px;
+    padding: 0 8px;
+  }
+}
   </style>
 </head>
 <body>
@@ -1234,7 +1432,27 @@ function closeSettings() {
   settingsOverlay.classList.remove('open');
   document.body.style.overflow = '';
 }
+// Allow users to drag the settings panel down to close it.
+var settingsHandle = document.querySelector('.settings-handle');
 
+if (settingsHandle) {
+  var dragStartY = 0;
+
+  settingsHandle.addEventListener('pointerdown', function(e) {
+    dragStartY = e.clientY;
+    settingsHandle.setPointerCapture(e.pointerId);
+  });
+
+  settingsHandle.addEventListener('pointerup', function(e) {
+    var distance = e.clientY - dragStartY;
+
+    if (distance > 65) {
+      closeSettings();
+    }
+
+    dragStartY = 0;
+  });
+}
 settingsBtn.addEventListener('click', openSettings);
 
 document.getElementById('closeSettings')
@@ -1335,8 +1553,15 @@ function renderMarkdown(text) {
 
   var html = marked.parse(source, {
     gfm: true,
-    breaks: true
+    breaks: false
   });
+
+  // Put tables inside a dedicated horizontal scrolling container.
+  html = html
+    .replace(/<table(\s[^>]*)?>/gi, function(match) {
+      return '<div class="table-scroll">' + match;
+    })
+    .replace(/<\/table>/gi, '</table></div>');
 
   return DOMPurify.sanitize(html);
 }
@@ -1432,28 +1657,41 @@ if (role === 'user') {
       }
 
       function revealText(el, text) {
-  var i = 0;
-  var chunk = 4;
+  // Split into small word-sized pieces.
+  var parts = String(text).match(/\S+\s*/g) || [String(text)];
+  var index = 0;
+  var delay = 120;
 
   function step() {
-    i += chunk;
+    var wasNearBottom =
+      chatScroll.scrollHeight -
+      chatScroll.scrollTop -
+      chatScroll.clientHeight < 210;
 
-    if (i < text.length) {
-      el.textContent = text.slice(0, i);
+    index++;
 
-      if (chatScroll.scrollHeight - chatScroll.scrollTop -
-          chatScroll.clientHeight < 120) {
+    // Render the partial answer as Markdown on every update.
+    var partialText = parts.slice(0, index).join('');
+    el.innerHTML = renderMarkdown(partialText);
+
+    // Keep the writing visible above the composer.
+    if (wasNearBottom) {
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    if (index < parts.length) {
+      setTimeout(step, delay);
+    } else {
+      // Final complete render.
+      el.innerHTML = renderMarkdown(text);
+
+      if (wasNearBottom) {
         chatScroll.scrollTop = chatScroll.scrollHeight;
       }
-
-      requestAnimationFrame(step);
-    } else {
-      el.innerHTML = renderMarkdown(text);
-      scrollToBottom(false);
     }
   }
 
-  requestAnimationFrame(step);
+  step();
 }
 
 function appendTyping() {
@@ -1961,9 +2199,22 @@ async function sendMessage(text) {
     });
 
     // Perform local semantic search.
-    var relevantHadiths = await searchHadithDatabase(msg);
+    // Semantic search is optional.
+// If the database or embedding model fails, continue without hadith context.
+var relevantHadiths = [];
 
-    if (generationCancelled) return;
+try {
+  relevantHadiths = await searchHadithDatabase(msg);
+} catch (searchError) {
+  console.warn(
+    '[Noor AI] Semantic search failed. Continuing without hadith context:',
+    searchError
+  );
+
+  relevantHadiths = [];
+}
+
+if (generationCancelled) return;
 
     var hadithContextMessage = null;
 
