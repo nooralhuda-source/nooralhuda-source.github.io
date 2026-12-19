@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -1061,6 +1061,10 @@ async function searchHadithDatabase(question) {
     });
 
     const queryVector = output.data;
+    console.log('[Noor AI] Semantic model working.');
+console.log('[Noor AI] Query vector dimensions:', queryVector.length);
+console.log('[Noor AI] Hadith records:', database.length);
+console.log('[Noor AI] Vector values:', queryVector.slice(0, 5));
 
     if (!queryVector || queryVector.length !== VECTOR_DIM) {
       throw new Error('Invalid query embedding dimensions.');
