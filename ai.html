@@ -948,54 +948,100 @@
       function openSidebar() { sidebar.classList.add('open'); overlay.classList.add('show'); }
       function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('show'); }
 
-      async function loadHadithDatabase() {
-        if (hadithDatabase) return hadithDatabase;
+async function loadHadithDatabase() {
+  if (hadithDatabase) return hadithDatabase;
 
-        var files = [];
-        for (var i = 1; i <= HADITH_FILE_COUNT; i++) {
-          files.push('database/hadiths_' + String(i).padStart(3, '0') + '.json');
+  var files = [];
+
+  for (var i = 1; i <= HADITH_FILE_COUNT; i++) {
+    files.push(
+      'database/hadiths_' + String(i).padStart(3, '0') + '.json'
+    );
+  }
+
+  async function fetchWithRetry(file, attempts = 4) {
+
+    for (var attempt = 1; attempt <= attempts; attempt++) {
+
+      try {
+        var response = await fetch(file, {
+          cache: 'no-cache'
+        });
+
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
         }
 
-        var allHadiths = [];
-        for (var start = 0; start < files.length; start += 6) {
-          var batch = files.slice(start, start + 6);
-          var results = await Promise.all(
-            batch.map(async function (file) {
-              var response = await fetch(file);
-              if (!response.ok) {
-                throw new Error('Could not load ' + file);
-              }
-              return response.json();
-            })
+        return await response.json();
+
+      } catch (error) {
+
+        console.warn(
+          '[Noor AI] Database download attempt ' +
+          attempt + '/' + attempts +
+          ' failed: ' + file,
+          error
+        );
+
+        if (attempt === attempts) {
+          throw new Error(
+            'Could not load ' + file + ' after ' +
+            attempts + ' attempts.'
           );
-          results.forEach(function (records) {
-            if (Array.isArray(records)) {
-              allHadiths = allHadiths.concat(records);
-            }
-          });
         }
 
-        hadithDatabase = allHadiths;
-        return hadithDatabase;
+        await new Promise(function(resolve) {
+          setTimeout(resolve, attempt * 1500);
+        });
+      }
+    }
+  }
+
+  var allHadiths = [];
+
+  for (var start = 0; start < files.length; start += 3) {
+
+    var batch = files.slice(start, start + 3);
+
+    var results = await Promise.all(
+      batch.map(function(file) {
+        return fetchWithRetry(file);
+      })
+    );
+
+    results.forEach(function(records) {
+
+      if (!Array.isArray(records)) {
+        throw new Error('Invalid hadith JSON file.');
       }
 
-      function loadSemanticModel() {
-        if (!semanticModelPromise) {
-          semanticModelPromise = (async function () {
-            const { pipeline, env } = await import(
-              'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2'
-            );
-            env.allowLocalModels = false;
-            return await pipeline(
-              'feature-extraction',
-              'Xenova/multilingual-e5-small',
-              { dtype: 'q8' }
-            );
-          })();
-        }
-        return semanticModelPromise;
-      }
+      allHadiths = allHadiths.concat(records);
 
+    });
+
+    console.log(
+      '[Noor AI] Loaded ' +
+      allHadiths.length +
+      ' hadiths so far.'
+    );
+  }
+
+  if (allHadiths.length !== 32531) {
+    throw new Error(
+      'Expected 32531 hadiths but loaded ' +
+      allHadiths.length
+    );
+  }
+
+  hadithDatabase = allHadiths;
+
+  console.log(
+    '[Noor AI] Complete hadith database loaded:',
+    hadithDatabase.length
+  );
+
+  return hadithDatabase;
+}
       async function loadHadithVectors(database) {
         if (hadithVectors) return hadithVectors;
 
@@ -1054,19 +1100,22 @@ async function searchHadithDatabase(question) {
       loadHadithVectors(database),
       loadSemanticModel()
     ]);
-console.log('[Noor AI] Vector values:', vectors.length);
-console.log('[Noor AI] Expected vector values:', database.length * 384);
-console.log('[Noor AI] Vector database loaded:', vectors.length === database.length * 384);
-    const output = await model('query: ' + question, {
-      pooling: 'mean',
-      normalize: true
-    });
+console.log('[VECTOR TEST] Actual vector count:', vectors.length);
 
-    const queryVector = output.data;
-    console.log('[Noor AI] Semantic model working.');
-console.log('[Noor AI] Query vector dimensions:', queryVector.length);
-console.log('[Noor AI] Hadith records:', database.length);
-console.log('[Noor AI] Vector values:', queryVector.slice(0, 5));
+console.log(
+  '[VECTOR TEST] Expected vector count:',
+  database.length * 384
+);
+
+console.log(
+  '[VECTOR TEST] Correct:',
+  vectors.length === database.length * 384
+);
+
+console.log(
+  '[VECTOR TEST] First 10 database values:',
+  Array.from(vectors.slice(0, 10))
+);
 
     if (!queryVector || queryVector.length !== VECTOR_DIM) {
       throw new Error('Invalid query embedding dimensions.');
