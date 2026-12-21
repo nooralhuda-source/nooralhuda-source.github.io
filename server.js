@@ -467,7 +467,109 @@ async function callGroq(messages) {
     temperature: 0.4,
     max_tokens: 1400
   });
+async function callGemini(messages) {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
 
+  if (!apiKey) {
+    throw Object.assign(new Error('Missing GEMINI_API_KEY'), {
+      statusCode: 503,
+      publicMessage: 'Gemini is not configured on the server.'
+    });
+  }
+
+  const model = (
+    process.env.GEMINI_MODEL || 'gemini-3.8-flash'
+  ).trim();
+
+  // Gemini uses systemInstruction separately from conversation messages.
+  const systemMessages = messages
+    .filter(m => m.role === 'system')
+    .map(m => m.content);
+
+  const conversationMessages = messages
+    .filter(m => m.role !== 'system')
+    .map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }]
+    }));
+
+  const systemInstruction = systemMessages.join('\n\n');
+
+  const payload = JSON.stringify({
+    systemInstruction: {
+      parts: [{ text: systemInstruction }]
+    },
+    contents: conversationMessages,
+    generationConfig: {
+      maxOutputTokens: 900
+    }
+  });
+
+  return new Promise((resolve, reject) => {
+    const req = https.request({
+      hostname: 'generativelanguage.googleapis.com',
+      path:
+        '/v1beta/models/' +
+        encodeURIComponent(model) +
+        ':generateContent?key=' +
+        encodeURIComponent(apiKey),
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload)
+      }
+    }, (apiRes) => {
+      let body = '';
+
+      apiRes.on('data', chunk => {
+        body += chunk.toString('utf8');
+      });
+
+      apiRes.on('end', () => {
+        let parsed;
+
+        try {
+          parsed = JSON.parse(body);
+        } catch (_) {
+          parsed = null;
+        }
+
+        if (apiRes.statusCode < 200 || apiRes.statusCode >= 300) {
+          const err = new Error(
+            parsed?.error?.message || 'Gemini provider error'
+          );
+
+          err.providerStatus = apiRes.statusCode;
+          err.retryable =
+            apiRes.statusCode === 429 ||
+            apiRes.statusCode >= 500;
+
+          return reject(err);
+        }
+
+        const reply = parsed?.candidates?.[0]?.content?.parts
+          ?.map(part => part.text || '')
+          .join('')
+          .trim();
+
+        if (!reply) {
+          return reject(new Error('Gemini returned an empty response'));
+        }
+
+        resolve(reply);
+      });
+    });
+
+    req.on('error', reject);
+
+    req.setTimeout(45000, () => {
+      req.destroy(new Error('Gemini request timed out'));
+    });
+
+    req.write(payload);
+    req.end();
+  });
+}
   async function attemptRequest() {
     return new Promise((resolve, reject) => {
       const req = https.request({
@@ -559,7 +661,50 @@ async function callGroq(messages) {
     }
   }
 }
+async function callAI(messages) {
+  const provider = (
+    process.env.AI_PROVIDER || 'gemini'
+  ).trim().toLowerCase();
 
+  if (provider === 'groq') {
+    return await callGroq(messages);
+  }
+
+  if (provider !== 'gemini') {
+    throw Object.assign(new Error('Invalid AI provider'), {
+      statusCode: 500,
+      publicMessage: 'AI provider configuration is invalid.'
+    });
+  }
+
+  try {
+    return await callGemini(messages);
+  } catch (geminiError) {
+    console.error(
+      '[AI] Gemini failed:',
+      geminiError.providerStatus || '',
+      geminiError.message
+    );
+
+    const fallbackEnabled =
+      (process.env.AI_FALLBACK || '').trim().toLowerCase() === 'groq';
+
+    const groqAvailable =
+      Boolean((process.env.GROQ_API_KEY || '').trim());
+
+    if (fallbackEnabled && groqAvailable) {
+      console.log('[AI] Switching to Groq backup.');
+
+      return await callGroq(messages);
+    }
+
+    throw Object.assign(geminiError, {
+      statusCode: 502,
+      publicMessage:
+        'The AI service could not complete your request. Please try again.'
+    });
+  }
+}
 async function handleChat(req, res) {
   if (req.method !== 'POST') {
     return sendJson(res, 405, { error: 'Method not allowed' });
@@ -638,7 +783,7 @@ if (hadithContext) {
 payloadMessages.push(...withoutSystem);
 
   try {
-    const reply = await callGroq(payloadMessages);
+    const reply = await callAI(payloadMessages);;
     return sendJson(res, 200, { reply });
   } catch (e) {
     const status = e.statusCode || 500;
@@ -714,8 +859,29 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (urlObj.pathname === '/api/health') {
-    const configured = Boolean((process.env.GROQ_API_KEY || '').trim());
-    return sendJson(res, 200, { ok: true, aiConfigured: configured });
+    const provider = (
+  process.env.AI_PROVIDER || 'gemini'
+).trim().toLowerCase();
+
+const geminiConfigured = Boolean(
+  (process.env.GEMINI_API_KEY || '').trim()
+);
+
+const groqConfigured = Boolean(
+  (process.env.GROQ_API_KEY || '').trim()
+);
+
+const configured = provider === 'gemini'
+  ? geminiConfigured || (
+      process.env.AI_FALLBACK === 'groq' && groqConfigured
+    )
+  : provider === 'groq' && groqConfigured;
+
+return sendJson(res, 200, {
+  ok: true,
+  aiConfigured: configured,
+  provider
+});
   }
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
