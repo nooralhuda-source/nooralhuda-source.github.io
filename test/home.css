@@ -1,4 +1,4 @@
-/* Noor Al Huda - Homepage design system (Stage 1)
+﻿/* Noor Al Huda - Homepage design system (Stage 1)
    Shared homepage tokens/components. Keeps existing global styles untouched. */
 :root {
   /* Brand palette */
@@ -1789,4 +1789,441 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 @media (max-width: 680px) {
   .hadith-card { padding: 24px 20px; }
   .hadith-arabic { font-size: 1.35rem; }
+}
+
+
+/* ===== CALM GLASS LAYER (keep last) ===== */
+:root{--glass:rgba(255,255,255,.55);--edge:1px solid rgba(255,255,255,.75);--spring:cubic-bezier(.22,1,.36,1);
+ --nh-font-heading:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',sans-serif;--nh-font-body:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',sans-serif}
+body{overflow-x:clip}
+.site-header{background:rgba(248,246,239,.6);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
+.btn,.ayah-btn{border-radius:999px;transition:transform .4s var(--spring),background-color .3s}
+.btn:active,.ayah-btn:active{transform:scale(.96)}
+.hero{background:radial-gradient(60% 50% at 15% 20%,#dfeadd,transparent),radial-gradient(50% 50% at 90% 70%,#efe4c8,transparent),var(--nh-ivory);border:0}
+.hero-eyebrow,.hero-trust,.hero-visual-note{display:none}
+.hero-inner{grid-template-columns:1.1fr .9fr;min-height:calc(100svh - 78px)}
+.hero-title{letter-spacing:-.035em}
+.hero-copy,.hero-visual{animation:rise .9s var(--spring) both}.hero-visual{animation-delay:.12s}
+.hero-visual-frame{background:var(--glass);border:var(--edge);box-shadow:0 24px 60px rgba(18,60,50,.12),inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.card,.journey-dashboard,.streaks-visual,.learning-card,.hadith-card{border-radius:26px}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@media (max-width:1024px){.hero-inner{grid-template-columns:1fr;min-height:0}.hero-copy{text-align:center;margin:0 auto}.hero-actions{justify-content:center}.hero-visual{justify-content:center}}
+@media (max-width:680px){
+ .hero-inner{padding:24px 0;gap:18px}.hero-title{font-size:2rem;margin-bottom:12px}.hero-desc{font-size:.95rem;line-height:1.55;margin-bottom:18px}
+ .hero-actions{flex-direction:row}.hero-actions .btn{flex:1 1 130px;width:auto;white-space:normal;padding:12px}
+ .hero-visual{flex-direction:column;align-items:center}.hero-visual-frame{width:min(300px,100%);aspect-ratio:auto;min-height:340px;border-radius:150px 150px 24px 24px}
+ .hero-visual-frame::before{border-radius:138px 138px 14px 14px}.arch-content{padding:44px 24px 28px}
+ .journey-section,.daily-ayah-section,.explore-section,.streaks-section,.learning-section,.history-section,.create-section,.secondary-resources{padding:48px 0}
+ .section-title{font-size:1.55rem}.section-lead{font-size:.95rem;line-height:1.6}
+}
+@media (max-width:680px){
+ .hero-visual-frame{min-height:0;border-radius:110px 110px 24px 24px}
+ .hero-visual-frame::before{border-radius:98px 98px 14px 14px}
+ .arch-content{position:relative;padding:52px 24px 28px}
+ .arch-bismillah{font-size:1.05rem;margin-bottom:8px}
+}
+/* ==========================================
+   NOOR AL HUDA — IMMERSIVE FIVE PILLARS
+   Full-screen vertical-scroll / horizontal panels
+   ========================================== */
+
+.pillars-section {
+  position: relative;
+  height: 500svh;
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 15% 25%, rgba(207, 224, 210, .65), transparent 48%),
+    radial-gradient(ellipse at 85% 75%, rgba(236, 223, 189, .5), transparent 48%),
+    var(--nh-ivory);
+  view-timeline-name: --pillars;
+  view-timeline-axis: block;
+}
+
+/* Sticky presentation area */
+.pillars-section > .container {
+  position: sticky;
+  top: 78px;
+  height: calc(100svh - 78px);
+  width: min(1500px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 36px 0 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Section heading */
+.pillars-section .section-header {
+  flex-shrink: 0;
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.pillars-section .section-title {
+  font-size: clamp(2rem, 3.5vw, 3.2rem);
+  margin-bottom: 0;
+}
+
+.pillars-section .section-lead {
+  display: block;
+  max-width: 620px;
+  margin-top: 10px;
+}
+
+/* Horizontal track */
+.pillars-grid {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  gap: 24px;
+  padding: 0;
+  overflow: visible;
+  scrollbar-width: none;
+  scroll-snap-type: none;
+
+  animation: pillars-slide linear both;
+  animation-timeline: --pillars;
+  animation-range: contain 35% contain 100%;
+}
+
+.pillars-grid::-webkit-scrollbar {
+  display: none;
+}
+
+/* Individual panels */
+.pillar-card {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+
+  padding: clamp(32px, 6vw, 88px);
+
+  border-radius: 32px;
+  border: 1px solid rgba(255,255,255,.8);
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,.76),
+      rgba(255,255,255,.34)
+    );
+
+  backdrop-filter: blur(28px) saturate(145%);
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+
+  box-shadow:
+    0 24px 70px rgba(18,60,50,.07),
+    inset 0 1px 0 rgba(255,255,255,.95);
+
+  overflow: hidden;
+  transition:
+    box-shadow .4s ease,
+    border-color .4s ease;
+}
+
+/* Soft decorative glow */
+.pillar-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      circle at 80% 25%,
+      rgba(221,231,220,.65),
+      transparent 45%
+    ),
+    linear-gradient(
+      145deg,
+      transparent 35%,
+      rgba(182,154,98,.07)
+    );
+  pointer-events: none;
+}
+
+/* Large Arabic decoration */
+.pillar-card::after {
+  position: absolute;
+  z-index: -1;
+  top: 4%;
+  right: 5%;
+
+  font-family: var(--nh-font-arabic);
+  font-size: clamp(7rem, 17vw, 16rem);
+  line-height: 1.5;
+
+  color: rgba(18,60,50,.075);
+  pointer-events: none;
+  user-select: none;
+}
+
+.pillar-card:nth-child(1)::after { content: "اقرأ"; }
+.pillar-card:nth-child(2)::after { content: "اسأل"; }
+.pillar-card:nth-child(3)::after { content: "احفظ"; }
+.pillar-card:nth-child(4)::after { content: "تعلّم"; }
+.pillar-card:nth-child(5)::after { content: "أنشئ"; }
+
+/* Icon */
+.pillar-icon {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 32px;
+
+  border-radius: 22px;
+  background: rgba(221,231,220,.72);
+  border: 1px solid rgba(255,255,255,.85);
+
+  box-shadow:
+    0 8px 24px rgba(18,60,50,.06),
+    inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+.pillar-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* Title */
+.pillar-name {
+  font-family: var(--nh-font-heading);
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  color: var(--nh-primary-dark);
+  margin-bottom: 22px;
+}
+
+/* Description */
+.pillar-desc {
+  max-width: 580px;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.9;
+  color: var(--nh-ink-muted);
+  margin-bottom: 34px;
+  flex-grow: 0;
+}
+
+/* Action */
+.pillar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+
+  font-family: var(--nh-font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--nh-primary);
+
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--nh-gold-soft);
+}
+
+.pillar-link svg {
+  width: 19px;
+  height: 19px;
+  transition: transform .35s ease;
+}
+
+.pillar-link:hover svg {
+  transform: translateX(6px);
+}
+
+/* Horizontal movement */
+@keyframes pillars-slide {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(calc(-400% - 96px));
+  }
+}
+
+/* ==========================================
+   TABLET
+   ========================================== */
+
+@media (max-width: 860px) {
+  .pillars-section {
+    height: 500svh;
+  }
+
+  .pillars-section > .container {
+    width: calc(100% - 40px);
+    padding: 28px 0;
+  }
+
+  .pillars-section .section-header {
+    margin-bottom: 22px;
+  }
+
+  .pillars-grid {
+    gap: 16px;
+  }
+
+  .pillar-card {
+    padding: 40px;
+    border-radius: 26px;
+  }
+
+  .pillar-name {
+    font-size: clamp(2.8rem, 9vw, 4.5rem);
+  }
+}
+
+/* ==========================================
+   MOBILE
+   ========================================== */
+
+@media (max-width: 680px) {
+  .pillars-section {
+    height: 450svh;
+  }
+
+  .pillars-section > .container {
+    top: 72px;
+    height: calc(100svh - 72px);
+    width: calc(100% - 28px);
+    padding: 22px 0;
+  }
+
+  .pillars-section .section-header {
+    margin-bottom: 16px;
+  }
+
+  .pillars-section .section-title {
+    font-size: 1.8rem;
+  }
+
+  .pillars-section .section-lead {
+    font-size: .84rem;
+    line-height: 1.5;
+  }
+
+  .pillars-grid {
+    gap: 12px;
+  }
+
+  .pillar-card {
+    padding: 30px 26px;
+    border-radius: 24px;
+  }
+
+  .pillar-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+    margin-bottom: 26px;
+  }
+
+  .pillar-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .pillar-name {
+    font-size: clamp(2.8rem, 12vw, 4rem);
+    margin-bottom: 16px;
+  }
+
+  .pillar-desc {
+    font-size: .96rem;
+    line-height: 1.7;
+    margin-bottom: 26px;
+  }
+
+  .pillar-link {
+    font-size: .9rem;
+  }
+
+  .pillar-card::after {
+    font-size: 7rem;
+    top: 5%;
+    right: 3%;
+  }
+}
+
+/* ==========================================
+   REDUCED MOTION FALLBACK
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .pillars-section {
+    height: auto;
+    view-timeline-name: none;
+  }
+
+  .pillars-section > .container {
+    position: relative;
+    top: auto;
+    height: auto;
+    padding: 64px 0;
+    overflow: visible;
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    animation: none;
+    transform: none;
+  }
+
+  .pillar-card {
+    min-height: 420px;
+    height: auto;
+  }
+}
+
+/* Browser fallback */
+@supports not (animation-timeline: view()) {
+  .pillars-section {
+    height: auto;
+  }
+
+  .pillars-section > .container {
+    position: relative;
+    top: auto;
+    height: auto;
+    padding: 64px 0;
+    overflow: visible;
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    animation: none;
+    transform: none;
+  }
+
+  .pillar-card {
+    min-height: 420px;
+    height: auto;
+  }
+}@keyframes glide {
+  0%, 35% {
+    transform: translateX(0);
+  }
+
+  92%, 100% {
+    transform: translateX(calc(-400% - 64px));
+  }
 }
