@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noor Al Huda | Your Quran. Your Journey. Your Guidance.</title>
+    <meta name="description" content="Noor Al Huda is a premium Shia Quran platform to read, understand, memorise and explore the Holy Quran with recitations, trusted scholarship and learning tools.">
+    <meta property="og:site_name" content="NoorAlHuda">
+    <meta property="og:title" content="Noor Al Huda | A deeper connection with the Quran">
+    <meta property="og:description" content="Read, understand, memorise and explore the Holy Quran through beautiful recitations, trusted Shia scholarship and intelligent learning experiences.">
+    <meta property="og:url" content="https://nooralhuda.co.uk/">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" type="image/png" sizes="48x48" href="https://nooralhuda.co.uk/smalllogo.png">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "NoorAlHuda",
+      "alternateName": ["Noor Al Huda", "nooralhuda.co.uk"],
+      "url": "https://nooralhuda.co.uk/"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "NoorAlHuda",
+      "alternateName": "Noor Al Huda",
+      "url": "https://nooralhuda.co.uk/",
+      "logo": "https://nooralhuda.co.uk/logo.png",
+      "sameAs": [
+        "https://github.com/nooralhuda-source"
+      ]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Amiri+Quran&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <header class="site-header">
+        <div class="nav-wrap">
+            <a class="brand" href="index.html" aria-label="Noor Al Huda home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3c2.5 3 5 5.8 5 9.2A5 5 0 1 1 7 12.2C7 8.8 9.5 6 12 3Z"/>
+                        <path d="M9.2 14.2c.6 1.6 2 2.6 3.8 2.6 1.7 0 3.1-1 3.7-2.5"/>
+                    </svg>
+                </span>
+                <span class="brand-name">Noor Al Huda</span>
+            </a>
+
+            <nav class="main-nav" aria-label="Primary navigation">
+                <a href="quran/index.html">Read</a>
+                <a href="ai.html">Ask</a>
+                <a href="quran/index.html">Memorise</a>
+                <a href="learn.html">Learn</a>
+                <a href="#create">Create</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="icon-btn search-btn" id="openSearchBtn" aria-label="Search the site" aria-expanded="false" aria-controls="searchPanel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-3.5-3.5"></path>
+                    </svg>
+                </button>
+                <a class="btn btn-primary btn-signin" href="login.html">Sign in</a>
+                <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <nav class="mobile-nav-links" aria-label="Mobile navigation">
+                <a href="quran/index.html">Read</a>
+                <a href="ai.html">Ask</a>
+                <a href="quran/index.html">Memorise</a>
+                <a href="learn.html">Learn</a>
+                <a href="#create">Create</a>
+                <a href="hadiths-home.html">Hadith</a>
+                <a href="duas.html">Duas</a>
+            </nav>
+            <div class="mobile-nav-actions">
+                <button class="mobile-search" id="mobileSearchBtn" aria-label="Search the site">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-3.5-3.5"></path>
+                    </svg>
+                    <span>Search</span>
+                </button>
+                <a class="btn btn-primary" href="login.html">Sign in</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search panel -->
+    <div class="search-panel" id="searchPanel" aria-hidden="true">
+        <div class="search-panel-inner container">
+            <form class="search-form" id="siteSearchForm" role="search">
+                <label class="search-label" for="siteSearchInput">Search Noor Al Huda</label>
+                <div class="search-input-row">
+                    <div class="search-input-wrap">
+                        <svg class="search-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                        <input id="siteSearchInput" class="search-input" type="search" placeholder="Search the Quran, duas, hadith, or pages..." autocomplete="off">
+                    </div>
+                    <button type="button" class="search-close" id="closeSearchBtn">Close</button>
+                </div>
+            </form>
+            <div class="search-suggestions" aria-label="Quick links">
+                <span class="search-suggestions-label">Quick links</span>
+                <div class="search-suggestion-links">
+                    <a href="quran/index.html">Open Quran</a>
+                    <a href="duas.html">Duas</a>
+                    <a href="hadiths-home.html">Hadith collections</a>
+                    <a href="ai.html">Ask Noor AI</a>
+                    <a href="resources.html">Resources</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="hero-inner">
+            <div class="hero-copy">
+                <p class="hero-eyebrow">The Holy Quran, at the centre</p>
+                <h1 class="hero-title">A deeper connection <span class="line-accent">with the Quran.</span></h1>
+                <p class="hero-desc">Read, understand, memorise and explore the Holy Quran through beautiful recitations, trusted Shia scholarship and intelligent learning experiences.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="quran/index.html">Open the Quran</a>
+                    <a class="btn btn-secondary" href="#pillars">Explore the Platform</a>
+                </div>
+                <div class="hero-trust" aria-label="Platform highlights">
+                    <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>Quran-first reading experience</span>
+                    <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>Trusted Shia scholarship</span>
+                    <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>Built for reflection and learning</span>
+                </div>
+            </div>
+
+            <div class="hero-visual" aria-label="Quranic verse visual">
+                <div class="hero-visual-frame">
+                    <svg class="arch-pattern" viewBox="0 0 560 700" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                            <pattern id="geom" x="0" y="0" width="56" height="56" patternUnits="userSpaceOnUse">
+                                <path d="M28 0 L56 28 L28 56 L0 28 Z" stroke="currentColor" stroke-width="0.6" opacity="0.22"/>
+                                <circle cx="28" cy="28" r="5" stroke="currentColor" stroke-width="0.5" opacity="0.18"/>
+                            </pattern>
+                        </defs>
+                        <rect width="560" height="700" fill="url(#geom)"/>
+                        <path d="M280 70 C380 70 450 150 450 260 L450 640 L110 640 L110 260 C110 150 180 70 280 70 Z" stroke="currentColor" stroke-width="0.8" opacity="0.18"/>
+                        <path d="M280 100 C362 100 420 168 420 262 L420 620 L140 620 L140 262 C140 168 198 100 280 100 Z" stroke="currentColor" stroke-width="0.5" opacity="0.12"/>
+                        <line x1="280" y1="520" x2="280" y2="620" stroke="currentColor" stroke-width="0.5" opacity="0.15"/>
+                        <circle cx="280" cy="505" r="10" stroke="currentColor" stroke-width="0.6" opacity="0.2"/>
+                    </svg>
+                    <div class="arch-content">
+                        <p class="arch-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+                        <p class="arch-verse">إِنَّا أَنزَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ</p>
+                        <p class="arch-verse-ref">Surah Yusuf &middot; 12:2</p>
+                        <div class="arch-divider" aria-hidden="true"></div>
+                        <p class="arch-caption">“Indeed, We have sent it down as an Arabic Qur’an so that you may understand.”</p>
+                    </div>
+                </div>
+                <div class="hero-visual-note">
+                    <span class="visual-note-label">A guided space for</span>
+                    <span class="visual-note-value">Recitation, reflection &amp; growth</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Your Quran Journey -->
+    <section class="journey-section" id="journey">
+        <div class="container">
+            <div class="journey-layout">
+                <div class="journey-copy">
+                    <p class="section-eyebrow">Your Quran Journey</p>
+                    <h2 class="section-title">A personal space for <span class="title-accent">consistent connection.</span></h2>
+                    <p class="section-lead">Return to where you left off, build meaningful habits, and see your Quran journey unfold over time. Designed to support reading, learning, and memorisation with calm clarity.</p>
+                    <div class="journey-points">
+                        <div class="journey-point">
+                            <div class="point-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg>
+                            </div>
+                            <div>
+                                <p class="point-title">Continue reading</p>
+                                <p class="point-text">Pick up from your last read Surah and ayah when available on this device.</p>
+                            </div>
+                        </div>
+                        <div class="journey-point">
+                            <div class="point-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                            </div>
+                            <div>
+                                <p class="point-title">Meaningful progress</p>
+                                <p class="point-text">A clear view of reading, learning and memorisation, designed to encourage consistency without pressure.</p>
+                            </div>
+                        </div>
+                        <div class="journey-point">
+                            <div class="point-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </div>
+                            <div>
+                                <p class="point-title">Made for your account</p>
+                                <p class="point-text">Sign in when available to keep your journey connected across your experience.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-dashboard" aria-label="Quran journey preview">
+                    <div class="dashboard-top">
+                        <div>
+                            <p class="dashboard-greeting">Assalamu alaikum</p>
+                            <p class="dashboard-sub">Your Quran journey, in one place.</p>
+                        </div>
+                        <span class="dashboard-badge">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                            Journey preview
+                        </span>
+                    </div>
+
+                    <div class="dashboard-continue">
+                        <div>
+                            <p class="continue-label">Continue reading</p>
+                            <p class="continue-surah" id="continueSurah">Surah Yasin</p>
+                            <p class="continue-meta" id="continueMeta">Ayah 1 &middot; Open the Quran to begin</p>
+                        </div>
+                        <a class="continue-btn" id="continueReadingBtn" href="quran/index.html?surah=36">Continue reading</a>
+                    </div>
+
+                    <div class="streak-grid">
+                        <div class="streak-card featured">
+                            <div class="streak-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 9 9l-7 1 5 5-1 7 6-3.5 6 3.5-1-7 5-5-7-1z"/></svg>
+                            </div>
+                            <p class="streak-value" id="overallStreakValue">0</p>
+                            <p class="streak-label">Overall journey</p>
+                        </div>
+                        <div class="streak-card">
+                            <div class="streak-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            </div>
+                            <p class="streak-value" id="readingStreakValue">0</p>
+                            <p class="streak-label">Reading</p>
+                        </div>
+                        <div class="streak-card">
+                            <div class="streak-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            </div>
+                            <p class="streak-value" id="learningStreakValue">0</p>
+                            <p class="streak-label">Learning</p>
+                        </div>
+                        <div class="streak-card">
+                            <div class="streak-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-2.04-2.47V9.04a2.5 2.5 0 0 1 2.04-2.47A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 2.04-2.47V9.04a2.5 2.5 0 0 0-2.04-2.47A2.5 2.5 0 0 0 14.5 2Z"/></svg>
+                            </div>
+                            <p class="streak-value" id="memorisationStreakValue">0</p>
+                            <p class="streak-label">Memorisation</p>
+                        </div>
+                    </div>
+                    <p class="journey-note" id="journeyNote">Streaks will appear here when activity data is available. Your last Quran reading on this device is used for “Continue reading”.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Five Pillars -->
+    <section class="pillars-section" id="pillars">
+        <div class="container">
+            <div class="section-header centered">
+                <p class="section-eyebrow">The Platform</p>
+                <h2 class="section-title">Everything you need, <span class="title-accent">centred on the Quran.</span></h2>
+                <p class="section-lead">Five purposeful pillars guide your experience, from recitation and understanding to memorisation, learning and sharing.</p>
+            </div>
+
+            <div class="pillars-grid">
+                <a class="pillar-card" href="quran/index.html">
+                    <div class="pillar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    </div>
+                    <h3 class="pillar-name">Read</h3>
+                    <p class="pillar-desc">Experience the Quran through a beautiful recitation and reading interface designed for clarity and reflection.</p>
+                    <span class="pillar-link">Open Quran <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                </a>
+
+                <a class="pillar-card" href="ai.html">
+                    <div class="pillar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+                    </div>
+                    <h3 class="pillar-name">Ask</h3>
+                    <p class="pillar-desc">Ask questions about Quranic verses, themes and meanings through an intelligent, respectful guidance experience.</p>
+                    <span class="pillar-link">Ask Noor AI <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                </a>
+
+                <a class="pillar-card" href="quran/index.html">
+                    <div class="pillar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-2.04-2.47V9.04a2.5 2.5 0 0 1 2.04-2.47A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 2.04-2.47V9.04a2.5 2.5 0 0 0-2.04-2.47A2.5 2.5 0 0 0 14.5 2Z"/></svg>
+                    </div>
+                    <h3 class="pillar-name">Memorise</h3>
+                    <p class="pillar-desc">Build a consistent memorisation habit through structured revision and gentle daily progress.</p>
+                    <span class="pillar-link">Start memorising <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                </a>
+
+                <a class="pillar-card" href="learn.html">
+                    <div class="pillar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.1 2.7 2 6 2s6-.9 6-2v-5"/></svg>
+                    </div>
+                    <h3 class="pillar-name">Learn</h3>
+                    <p class="pillar-desc">Strengthen your understanding through courses on Arabic, Tajweed and Quranic meaning.</p>
+                    <span class="pillar-link">Explore learning <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                </a>
+
+                <a class="pillar-card" href="#create">
+                    <div class="pillar-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 4.3L18 9l-4.1 1.7L12 15l-1.9-4.3L6 9l4.1-1.7L12 3Z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1L16 18l2.1-.9.9-2.1Z"/></svg>
+                    </div>
+                    <h3 class="pillar-name">Create</h3>
+                    <p class="pillar-desc">Create and share beautiful Quranic content including recitations, reflections and visual reminders.</p>
+                    <span class="pillar-link">Discover Create <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daily Ayah -->
+    <section class="daily-ayah-section" id="daily-ayah">
+        <div class="container">
+            <div class="daily-ayah-inner">
+                <div class="daily-ayah-intro">
+                    <p class="section-eyebrow">Daily Ayah</p>
+                    <h2 class="section-title">A verse to pause with today.</h2>
+                    <p class="section-lead">A daily moment from the Quran for reflection, recitation and understanding. Let one ayah anchor your day.</p>
+                    <div class="daily-ayah-actions">
+                        <a class="btn btn-ghost-light" href="quran/index.html">Explore the Quran</a>
+                    </div>
+                </div>
+
+                <div class="ayah-card">
+                    <p class="ayah-card-label">Ayah of the day</p>
+                    <p class="ayah-arabic" id="dailyAyahArabic" dir="rtl" lang="ar">إِنَّ مَعَ الْعُسْرِ يُسْرًا</p>
+                    <p class="ayah-translation" id="dailyAyahTranslation">“Indeed, with hardship comes ease.”</p>
+                    <p class="ayah-reference" id="dailyAyahReference">Surah Ash-Sharh (94:6)</p>
+                    <div class="ayah-card-actions">
+                        <button type="button" class="ayah-btn ayah-btn-primary" id="playAyahBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6,4 20,12 6,20" fill="currentColor" stroke="none"/></svg>
+                            <span id="playAyahLabel">Recitation</span>
+                        </button>
+                        <a class="ayah-btn ayah-btn-secondary" id="ayahTafsirBtn" href="quran/index.html?surah=94&ayah=6">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            <span>Tafsir</span>
+                        </a>
+                    </div>
+                    <p class="ayah-audio-status" id="ayahAudioStatus" aria-live="polite"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Explore the Quran -->
+    <section class="explore-section" id="explore">
+        <div class="container">
+            <div class="explore-layout">
+                <div class="explore-visual" aria-label="Quran reading preview">
+                    <div class="mushaf-mock">
+                        <div class="mushaf-top">
+                            <span class="mushaf-surah">Surah Al-Fatiha</span>
+                            <span class="mushaf-juz">Juz 1 &middot; Makki</span>
+                        </div>
+                        <p class="mushaf-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+                        <div class="mushaf-lines">
+                            <p class="mushaf-line">ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ <span class="ayah-num">٢</span></p>
+                            <p class="mushaf-line">ٱلرَّحْمَٰنِ ٱلرَّحِيمِ <span class="ayah-num">٣</span> مَٰلِكِ يَوْمِ ٱلدِّينِ <span class="ayah-num">٤</span></p>
+                            <p class="mushaf-line">إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ <span class="ayah-num">٥</span></p>
+                        </div>
+                        <div class="mushaf-footer">
+                            <span>Clear reading view</span>
+                            <span>Translation &amp; tafsir available</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="explore-copy">
+                    <p class="section-eyebrow">Explore the Quran</p>
+                    <h2 class="section-title">A beautiful place to <span class="title-accent">read and reflect.</span></h2>
+                    <p class="section-lead">Move through the Quran with ease. Browse Surahs, read with clarity, explore word-by-word meaning, and access tafsir when you want to go deeper.</p>
+                    <div class="explore-features">
+                        <div class="explore-feature">
+                            <p class="explore-feature-name">Surah browsing</p>
+                            <p class="explore-feature-text">Find and open Surahs quickly with a clean, focused reading flow.</p>
+                        </div>
+                        <div class="explore-feature">
+                            <p class="explore-feature-name">Quran reading</p>
+                            <p class="explore-feature-text">A calm recitation and reading interface designed for daily use.</p>
+                        </div>
+                        <div class="explore-feature">
+                            <p class="explore-feature-name">Word by word</p>
+                            <p class="explore-feature-text">Explore meanings closely and build a deeper connection with each ayah.</p>
+                        </div>
+                        <div class="explore-feature">
+                            <p class="explore-feature-name">Tafsir &amp; context</p>
+                            <p class="explore-feature-text">Access explanations and reflection tools alongside the Quranic text.</p>
+                        </div>
+                    </div>
+                    <a class="btn btn-primary" href="quran/index.html">Open Quran Reader</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Your Quran Streaks -->
+    <section class="streaks-section" id="streaks">
+        <div class="container">
+            <div class="streaks-layout">
+                <div class="streaks-copy">
+                    <p class="section-eyebrow">Your Quran Streaks</p>
+                    <h2 class="section-title">Consistency, built <span class="title-accent">one day at a time.</span></h2>
+                    <p class="section-lead">Small daily acts of connection add up. Your Quran journey streak grows when you do at least one qualifying activity in a day: reading, learning, or memorisation.</p>
+                    <div class="streaks-note">
+                        <strong>How it works:</strong> Your overall Quran journey streak is maintained by completing at least one qualifying Quran activity per day. A grace day concept can help protect consistency when life gets busy. Detailed streak tracking will appear here when available.
+                    </div>
+                </div>
+
+                <div class="streaks-visual" aria-label="Streaks preview">
+                    <div class="streaks-visual-top">
+                        <div>
+                            <p class="streaks-visual-title">Weekly activity</p>
+                            <p class="streaks-visual-sub">A simple view of your recent Quran connection.</p>
+                        </div>
+                        <span class="dashboard-badge">Preview</span>
+                    </div>
+
+                    <div class="streak-types">
+                        <div class="streak-type">
+                            <p class="streak-type-name">Reading</p>
+                            <p class="streak-type-value" id="readingStreakValue2">0</p>
+                            <p class="streak-type-unit">day streak</p>
+                        </div>
+                        <div class="streak-type">
+                            <p class="streak-type-name">Learning</p>
+                            <p class="streak-type-value" id="learningStreakValue2">0</p>
+                            <p class="streak-type-unit">day streak</p>
+                        </div>
+                        <div class="streak-type">
+                            <p class="streak-type-name">Memorisation</p>
+                            <p class="streak-type-value" id="memorisationStreakValue2">0</p>
+                            <p class="streak-type-unit">day streak</p>
+                        </div>
+                    </div>
+
+                    <div class="week-calendar">
+                        <p class="week-calendar-label">This week</p>
+                        <div class="week-days" id="weekDays">
+                            <div class="week-day"><span class="week-day-name">Mon</span><div class="week-dot" aria-label="Monday no activity">-</div></div>
+                            <div class="week-day"><span class="week-day-name">Tue</span><div class="week-dot" aria-label="Tuesday no activity">-</div></div>
+                            <div class="week-day"><span class="week-day-name">Wed</span><div class="week-dot" aria-label="Wednesday no activity">-</div></div>
+                            <div class="week-day"><span class="week-day-name">Thu</span><div class="week-dot" aria-label="Thursday no activity">-</div></div>
+                            <div class="week-day"><span class="week-day-name">Fri</span><div class="week-dot" aria-label="Friday no activity">-</div></div>
+                            <div class="week-day"><span class="week-day-name">Sat</span><div class="week-dot" aria-label="Saturday no activity">-</div></div>
+                            <div class="week-day"><span class="week-day-name">Sun</span><div class="week-dot" aria-label="Sunday no activity">-</div></div>
+                        </div>
+                        <div class="streak-legend">
+                            <span class="legend-item"><span class="legend-swatch done"></span>Activity completed</span>
+                            <span class="legend-item"><span class="legend-swatch grace"></span>Grace day</span>
+                            <span class="legend-item"><span class="legend-swatch"></span>No activity yet</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Learning -->
+    <section class="learning-section" id="learning">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-eyebrow">Learning</p>
+                <h2 class="section-title">Learn the language and beauty <span class="title-accent">of the Quran.</span></h2>
+                <p class="section-lead">Build understanding with thoughtful learning paths. From Arabic foundations to Tajweed and Quranic vocabulary, each step brings you closer to the words of Allah.</p>
+            </div>
+
+            <div class="learning-grid">
+                <a class="learning-card" href="learn.html">
+                    <span class="learning-tag">Foundations</span>
+                    <h3 class="learning-title">Arabic Foundations</h3>
+                    <p class="learning-desc">Learn the essentials of Quranic Arabic, from script and pronunciation to the building blocks that help you recognise meaning in every ayah.</p>
+                    <div class="learning-meta">
+                        <span>Beginner friendly</span>
+                        <span>Quran-focused</span>
+                    </div>
+                </a>
+
+                <a class="learning-card" href="learn.html">
+                    <span class="learning-tag">Recitation</span>
+                    <h3 class="learning-title">Tajweed</h3>
+                    <p class="learning-desc">Develop a more beautiful and careful recitation by learning the principles of Tajweed with clarity, practice, and respect for the Quranic text.</p>
+                    <div class="learning-meta">
+                        <span>Step by step</span>
+                        <span>Practical guidance</span>
+                    </div>
+                </a>
+
+                <a class="learning-card" href="learn.html">
+                    <span class="learning-tag">Understanding</span>
+                    <h3 class="learning-title">Quranic Vocabulary</h3>
+                    <p class="learning-desc">Grow your understanding by learning key Quranic words and patterns, helping you connect more deeply with the meaning of the verses you read.</p>
+                    <div class="learning-meta">
+                        <span>High-impact words</span>
+                        <span>Meaningful learning</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quran History -->
+    <section class="history-section" id="quran-history">
+        <div class="container">
+            <div class="history-layout">
+                <div class="history-copy">
+                    <p class="section-eyebrow">Quran History</p>
+                    <h2 class="section-title">The story of the Quran, <span class="title-accent">preserved and honoured.</span></h2>
+                    <p class="section-lead">Explore the revelation, compilation and preservation of the Holy Quran through a careful Shia perspective, grounded in respect for the Ahlulbayt (a.s.).</p>
+                    <p class="history-note">Presented as an educational overview. For detailed scholarly study, consult trusted scholars and primary sources.</p>
+                    <a class="btn btn-secondary" href="quran/home.html">Explore Quran resources</a>
+                </div>
+
+                <div class="history-timeline" aria-label="Quran history timeline">
+                    <article class="timeline-item">
+                        <div class="timeline-marker" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8"/><path d="m16 6-4 4-4-4"/><circle cx="12" cy="14" r="7"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="timeline-title">Revelation</h3>
+                            <p class="timeline-text">The Quran was revealed to Prophet Muhammad (s.a.w.) over 23 years, guiding humanity with divine wisdom, mercy and truth.</p>
+                        </div>
+                    </article>
+                    <article class="timeline-item">
+                        <div class="timeline-marker" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="timeline-title">Compilation</h3>
+                            <p class="timeline-text">The verses were preserved through memorisation and writing by trusted companions. Shia tradition holds that Imam Ali (a.s.) compiled a complete manuscript after the Prophet's passing.</p>
+                        </div>
+                    </article>
+                    <article class="timeline-item">
+                        <div class="timeline-marker" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V7l-8-4-8 4v5c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-5"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="timeline-title">Preservation</h3>
+                            <p class="timeline-text">The Quran has been preserved through an unbroken chain of recitation and scholarship. The Ahlulbayt (a.s.) are revered in Shia Islam as the authoritative guardians and interpreters of its message.</p>
+                        </div>
+                    </article>
+                    <article class="timeline-item">
+                        <div class="timeline-marker" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 14.9 8.9 21 10l-4.5 4.4 1.1 6.2L12 17.8 6.4 20.6 7.5 14.4 3 10l6.1-1.1L12 3Z"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="timeline-title">Imam Ali (a.s.) &amp; the Mushaf</h3>
+                            <p class="timeline-text">Shia sources narrate that Imam Ali (a.s.) gathered the Quran in the order of its revelation and included contextual notes. This Mushaf of Imam Ali (a.s.) is honoured in tradition as a testament to his deep knowledge and closeness to the Quran.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Create Section -->
+    <section class="create-section" id="create">
+        <div class="container">
+            <div class="create-layout">
+                <div class="create-visual" aria-label="Quranic content creation preview">
+                    <div class="create-screen">
+                        <div class="create-screen-top">
+                            <div class="screen-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                            <p class="screen-title">Quranic reflection</p>
+                        </div>
+                        <div class="create-screen-body">
+                            <div class="create-ayah-preview">
+                                <p class="create-ayah-ar" dir="rtl" lang="ar">فَإِنَّ ذِكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ</p>
+                                <p class="create-ayah-en">“So remind, for the reminder benefits the believers.”</p>
+                            </div>
+                            <div class="create-timeline" aria-hidden="true">
+                                <span class="active"></span>
+                                <span class="active-soft"></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <div class="create-tools" aria-hidden="true">
+                                <div class="create-tool">Verse</div>
+                                <div class="create-tool">Recitation</div>
+                                <div class="create-tool">Share</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="create-copy">
+                    <p class="section-eyebrow">Create</p>
+                    <h2 class="section-title">Share the beauty of <span class="title-accent">the Quran.</span></h2>
+                    <p class="section-lead">Create meaningful Quranic content that inspires reflection. From recitation clips to visual reminders, bring the words of the Quran to life and share them with care.</p>
+                    <div class="create-points">
+                        <div class="create-point">
+                            <div class="create-point-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6,4 20,12 6,20" /></svg>
+                            </div>
+                            <div>
+                                <p class="create-point-title">Showcase video clips</p>
+                                <p class="create-point-text">Watch and share short Quranic video clips and reminders made for reflection.</p>
+                            </div>
+                        </div>
+                        <div class="create-point">
+                            <div class="create-point-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
+                            </div>
+                            <div>
+                                <p class="create-point-title">Create &amp; contribute</p>
+                                <p class="create-point-text">A space for Quranic content creation is being prepared. For now, you can explore clips and existing resources.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="shorts.html">Showcase video clips</a>
+                        <a class="btn btn-secondary" href="resources.html">Explore resources</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Secondary resources / hadith (preserved functionality) -->
+    <section class="secondary-resources" id="resources">
+        <div class="container">
+            <div class="secondary-grid">
+                <div class="secondary-copy">
+                    <p class="section-eyebrow">More from Noor Al Huda</p>
+                    <h2 class="section-title" style="font-size:clamp(1.7rem,3vw,2.4rem);">Hadith, Duas and Islamic resources.</h2>
+                    <p class="section-lead">Alongside the Quran, explore trusted collections and daily supplications that support your spiritual life.</p>
+                    <div class="resource-links">
+                        <a class="resource-link" href="hadiths-home.html"><span class="resource-link-name">Hadith Collections</span><span class="resource-link-arrow" aria-hidden="true">&rarr;</span></a>
+                        <a class="resource-link" href="duas.html"><span class="resource-link-name">Duas &amp; Supplications</span><span class="resource-link-arrow" aria-hidden="true">&rarr;</span></a>
+                        <a class="resource-link" href="resources.html"><span class="resource-link-name">Books &amp; Resources</span><span class="resource-link-arrow" aria-hidden="true">&rarr;</span></a>
+                    </div>
+                </div>
+                <div class="hadith-card" aria-label="Daily hadith">
+                    <p class="hadith-card-label">Hadith of the day</p>
+                    <p class="hadith-arabic" id="hadithArabic" dir="rtl" lang="ar">جارٍ تحميل الحديث...</p>
+                    <p class="hadith-translation" id="hadithEnglish">Loading today's hadith...</p>
+                    <p class="hadith-source" id="hadithSource"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <p class="footer-brand-name">Noor Al Huda</p>
+                    <p class="footer-tagline">Your Quran. Your Journey. Your Guidance.</p>
+                    <p class="footer-about">A premium Quran platform for reading, understanding, memorisation and reflection, grounded in trusted Shia scholarship.</p>
+                </div>
+                <div class="footer-col">
+                    <p class="footer-col-title">Quran</p>
+                    <ul class="footer-links">
+                        <li><a href="quran/index.html">Read Quran</a></li>
+                        <li><a href="quran/home.html">Quran Home</a></li>
+                        <li><a href="quran/bookmarks.html">Bookmarks</a></li>
+                        <li><a href="quran.html">Quran (Classic)</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <p class="footer-col-title">Learn &amp; Ask</p>
+                    <ul class="footer-links">
+                        <li><a href="ai.html">Ask Noor AI</a></li>
+                        <li><a href="learn.html">Learn</a></li>
+                        <li><a href="resources.html">Resources</a></li>
+                        <li><a href="quiz.html">Quran Quiz</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <p class="footer-col-title">Resources</p>
+                    <ul class="footer-links">
+                        <li><a href="hadiths-home.html">Hadith Collections</a></li>
+                        <li><a href="duas.html">Duas &amp; Supplications</a></li>
+                        <li><a href="calendar.html">Calendar</a></li>
+                        <li><a href="shorts.html">Video Clips</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <p class="footer-col-title">About</p>
+                    <ul class="footer-links">
+                        <li><a href="aboutus.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                        <li><a href="https://github.com/nooralhuda-source" target="_blank" rel="noopener">GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Noor Al Huda. Built with care for the Quran.</p>
+                <div class="footer-bottom-links">
+                    <a href="aboutus.html">About</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="settings.html">Settings</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------
+  // Mobile nav
+  // ---------------------------
+  var hamburger = document.getElementById('hamburger');
+  var mobileMenu = document.getElementById('mobileMenu');
+
+  function closeMenu() {
+    if (!mobileMenu || !hamburger) return;
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    hamburger.setAttribute('aria-label', 'Open menu');
+  }
+
+  function openMenu() {
+    if (!mobileMenu || !hamburger) return;
+    mobileMenu.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    hamburger.setAttribute('aria-label', 'Close menu');
+  }
+
+  if (hamburger && mobileMenu) {
+    hamburger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = mobileMenu.classList.contains('open');
+      if (isOpen) closeMenu(); else openMenu();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!mobileMenu.classList.contains('open')) return;
+      if (mobileMenu.contains(e.target) || hamburger.contains(e.target)) return;
+      closeMenu();
+    });
+
+    mobileMenu.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', closeMenu);
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 860) closeMenu();
+    });
+  }
+
+  // ---------------------------
+  // Search panel (quick links + site search redirect)
+  // ---------------------------
+  var searchPanel = document.getElementById('searchPanel');
+  var openSearchBtn = document.getElementById('openSearchBtn');
+  var mobileSearchBtn = document.getElementById('mobileSearchBtn');
+  var closeSearchBtn = document.getElementById('closeSearchBtn');
+  var searchForm = document.getElementById('siteSearchForm');
+  var searchInput = document.getElementById('siteSearchInput');
+
+  function openSearch() {
+    if (!searchPanel) return;
+    searchPanel.classList.add('open');
+    searchPanel.setAttribute('aria-hidden', 'false');
+    if (openSearchBtn) openSearchBtn.setAttribute('aria-expanded', 'true');
+    closeMenu();
+    window.setTimeout(function () { if (searchInput) searchInput.focus(); }, 40);
+  }
+
+  function closeSearch() {
+    if (!searchPanel) return;
+    searchPanel.classList.remove('open');
+    searchPanel.setAttribute('aria-hidden', 'true');
+    if (openSearchBtn) openSearchBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (openSearchBtn) {
+    openSearchBtn.addEventListener('click', function () {
+      if (searchPanel && searchPanel.classList.contains('open')) closeSearch(); else openSearch();
+    });
+  }
+  if (mobileSearchBtn) {
+    mobileSearchBtn.addEventListener('click', function () {
+      openSearch();
+    });
+  }
+  if (closeSearchBtn) closeSearchBtn.addEventListener('click', closeSearch);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeSearch();
+      closeMenu();
+    }
+  });
+
+  if (searchForm) {
+    searchForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+      if (!q) return;
+
+      // Simple local routing for common intents (no backend/search index invented).
+      var dest = 'resources.html';
+      if (q.includes('quran') || q.includes('surah') || q.includes('ayah') || q.includes('juz')) dest = 'quran/index.html';
+      else if (q.includes('dua') || q.includes('supplication')) dest = 'duas.html';
+      else if (q.includes('hadith')) dest = 'hadiths-home.html';
+      else if (q.includes('ai') || q.includes('ask')) dest = 'ai.html';
+      else if (q.includes('learn') || q.includes('tajweed') || q.includes('arabic')) dest = 'learn.html';
+      else if (q.includes('calendar')) dest = 'calendar.html';
+      else if (q.includes('bookmark')) dest = 'quran/bookmarks.html';
+      else if (q.includes('contact')) dest = 'contact.html';
+      else if (q.includes('about')) dest = 'aboutus.html';
+      window.location.href = dest;
+    });
+  }
+
+  // ---------------------------
+  // Helpers
+  // ---------------------------
+  function safeGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeJSONParse(value) {
+    try { return JSON.parse(value); } catch (e) { return null; }
+  }
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el && typeof value === 'string') el.textContent = value;
+  }
+  function escapeText(s) {
+    return String(s || '').replace(/\s+/g, ' ').trim();
+  }
+
+  // ---------------------------
+  // Continue reading (reuse existing noorLastRead from quran/index.html)
+  // ---------------------------
+  function loadLastRead() {
+    var raw = safeGet('noorLastRead');
+    var data = raw ? safeJSONParse(raw) : null;
+    var continueBtn = document.getElementById('continueReadingBtn');
+    var surahEl = document.getElementById('continueSurah');
+    var metaEl = document.getElementById('continueMeta');
+    if (!continueBtn || !surahEl || !metaEl) return;
+
+    if (data && data.type === 'surah' && data.id) {
+      var surahNum = parseInt(data.id, 10);
+      if (surahNum > 0) {
+        surahEl.textContent = 'Surah ' + surahNum;
+        metaEl.textContent = 'Continue from your last reading on this device.';
+        continueBtn.href = 'quran/index.html?surah=' + encodeURIComponent(String(surahNum));
+        return;
+      }
+    }
+    if (data && data.type === 'juz' && data.id) {
+      var juzNum = parseInt(data.id, 10);
+      if (juzNum > 0) {
+        surahEl.textContent = 'Juz ' + juzNum;
+        metaEl.textContent = 'Continue from your last reading on this device.';
+        continueBtn.href = 'quran/index.html?juz=' + encodeURIComponent(String(juzNum));
+        return;
+      }
+    }
+
+    // Default
+    surahEl.textContent = 'Surah Yasin';
+    metaEl.textContent = 'Ayah 1 \u00B7 Open the Quran to begin';
+    continueBtn.href = 'quran/index.html?surah=36';
+  }
+
+  // ---------------------------
+  // Daily ayah (same public source pattern used before, deterministic per day)
+  // ---------------------------
+  var dailyAyahState = { surah: 94, ayah: 6, audio: null, playing: false };
+
+  function dayOfYear(d) {
+    var start = new Date(d.getFullYear(), 0, 0);
+    var diff = d - start;
+    var oneDay = 1000 * 60 * 60 * 24;
+    return Math.floor(diff / oneDay);
+  }
+
+  function getDailyAyahNumber() {
+    // 6236 ayahs in the Quran; stable per local date
+    var now = new Date();
+    var idx = dayOfYear(now) + (now.getFullYear() * 367);
+    return (idx % 6236) + 1;
+  }
+
+  async function loadDailyAyah() {
+    var arEl = document.getElementById('dailyAyahArabic');
+    var trEl = document.getElementById('dailyAyahTranslation');
+    var refEl = document.getElementById('dailyAyahReference');
+    var tafsirBtn = document.getElementById('ayahTafsirBtn');
+    if (!arEl || !trEl || !refEl) return;
+
+    var ayahNum = getDailyAyahNumber();
+    var url = 'https://api.alquran.cloud/v1/ayah/' + ayahNum + '/editions/quran-uthmani,en.sahih';
+
+    try {
+      var res = await fetch(url);
+      if (!res.ok) throw new Error('Ayah fetch failed');
+      var json = await res.json();
+      var data = json && json.data;
+      if (!Array.isArray(data) || data.length < 2) throw new Error('Unexpected ayah response');
+
+      var ar = data[0];
+      var en = data[1];
+      var surahName = (en && en.surah && en.surah.englishName) ? en.surah.englishName : ((ar && ar.surah && ar.surah.englishName) ? ar.surah.englishName : 'Surah');
+      var surahNumber = (en && en.surah && en.surah.number) ? en.surah.number : ((ar && ar.surah && ar.surah.number) ? ar.surah.number : 94);
+      var ayahInSurah = (en && en.numberInSurah) ? en.numberInSurah : ((ar && ar.numberInSurah) ? ar.numberInSurah : 6);
+      var arabicText = (ar && ar.text) ? ar.text : '';
+      var translation = (en && en.text) ? en.text : '';
+
+      arEl.textContent = arabicText;
+      trEl.textContent = '\u201C' + translation + '\u201D';
+      refEl.textContent = 'Surah ' + surahName + ' (' + surahNumber + ':' + ayahInSurah + ')';
+
+      dailyAyahState.surah = surahNumber;
+      dailyAyahState.ayah = ayahInSurah;
+      if (tafsirBtn) tafsirBtn.href = 'quran/index.html?surah=' + encodeURIComponent(String(surahNumber)) + '&ayah=' + encodeURIComponent(String(ayahInSurah));
+    } catch (e) {
+      // Keep fallback content (already in HTML)
+      if (tafsirBtn) tafsirBtn.href = 'quran/index.html?surah=94&ayah=6';
+      console.warn('Daily ayah could not be loaded:', e);
+    }
+  }
+
+  function setupAyahAudio() {
+    var btn = document.getElementById('playAyahBtn');
+    var label = document.getElementById('playAyahLabel');
+    var status = document.getElementById('ayahAudioStatus');
+    if (!btn) return;
+
+    function setStatus(msg) { if (status) status.textContent = msg || ''; }
+    function setLabel(text) { if (label) label.textContent = text; }
+
+    btn.addEventListener('click', function () {
+      try {
+        var audioUrl = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + getGlobalAyahNumberFallback(dailyAyahState.surah, dailyAyahState.ayah) + '.mp3';
+        // If we can compute global number from currently displayed ref, prefer it via stored global from last fetch.
+        if (dailyAyahState.globalNumber) {
+          audioUrl = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + dailyAyahState.globalNumber + '.mp3';
+        }
+
+        if (!dailyAyahState.audio || dailyAyahState.audioSrc !== audioUrl) {
+          if (dailyAyahState.audio) {
+            dailyAyahState.audio.pause();
+          }
+          dailyAyahState.audio = new Audio(audioUrl);
+          dailyAyahState.audioSrc = audioUrl;
+          dailyAyahState.playing = false;
+          dailyAyahState.audio.addEventListener('ended', function () {
+            dailyAyahState.playing = false;
+            setLabel('Recitation');
+            setStatus('');
+          });
+          dailyAyahState.audio.addEventListener('error', function () {
+            dailyAyahState.playing = false;
+            setLabel('Recitation');
+            setStatus('Recitation is unavailable right now.');
+          });
+        }
+
+        if (dailyAyahState.playing) {
+          dailyAyahState.audio.pause();
+          dailyAyahState.playing = false;
+          setLabel('Recitation');
+          setStatus('Paused.');
+        } else {
+          setStatus('Loading recitation...');
+          var p = dailyAyahState.audio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              dailyAyahState.playing = true;
+              setLabel('Pause');
+              setStatus('Playing recitation.');
+            }).catch(function () {
+              dailyAyahState.playing = false;
+              setLabel('Recitation');
+              setStatus('Recitation could not be played.');
+            });
+          } else {
+            dailyAyahState.playing = true;
+            setLabel('Pause');
+            setStatus('Playing recitation.');
+          }
+        }
+      } catch (e) {
+        setStatus('Recitation is unavailable right now.');
+      }
+    });
+  }
+
+  function getGlobalAyahNumberFallback(surah, ayah) {
+    // Fallback only: approximate not safe; better use stored globalNumber.
+    // Use ayah number as a minimal fallback to avoid throwing.
+    return Math.max(1, parseInt(ayah, 10) || 1);
+  }
+
+  // Patch loadDailyAyah to store global number for audio
+  var _loadDailyAyah = loadDailyAyah;
+  loadDailyAyah = async function () {
+    var arEl = document.getElementById('dailyAyahArabic');
+    var trEl = document.getElementById('dailyAyahTranslation');
+    var refEl = document.getElementById('dailyAyahReference');
+    var tafsirBtn = document.getElementById('ayahTafsirBtn');
+    if (!arEl || !trEl || !refEl) return;
+
+    var ayahNum = getDailyAyahNumber();
+    var url = 'https://api.alquran.cloud/v1/ayah/' + ayahNum + '/editions/quran-uthmani,en.sahih';
+    try {
+      var res = await fetch(url);
+      if (!res.ok) throw new Error('Ayah fetch failed');
+      var json = await res.json();
+      var data = json && json.data;
+      if (!Array.isArray(data) || data.length < 2) throw new Error('Unexpected ayah response');
+      var ar = data[0];
+      var en = data[1];
+      var surahName = (en && en.surah && en.surah.englishName) ? en.surah.englishName : ((ar && ar.surah && ar.surah.englishName) ? ar.surah.englishName : 'Surah');
+      var surahNumber = (en && en.surah && en.surah.number) ? en.surah.number : ((ar && ar.surah && ar.surah.number) ? ar.surah.number : 94);
+      var ayahInSurah = (en && en.numberInSurah) ? en.numberInSurah : ((ar && ar.numberInSurah) ? ar.numberInSurah : 6);
+      var globalNumber = (en && en.number) ? en.number : ((ar && ar.number) ? ar.number : ayahNum);
+      arEl.textContent = (ar && ar.text) ? ar.text : arEl.textContent;
+      trEl.textContent = '\u201C' + ((en && en.text) ? en.text : '') + '\u201D';
+      refEl.textContent = 'Surah ' + surahName + ' (' + surahNumber + ':' + ayahInSurah + ')';
+      dailyAyahState.surah = surahNumber;
+      dailyAyahState.ayah = ayahInSurah;
+      dailyAyahState.globalNumber = globalNumber;
+      if (tafsirBtn) tafsirBtn.href = 'quran/index.html?surah=' + encodeURIComponent(String(surahNumber)) + '&ayah=' + encodeURIComponent(String(ayahInSurah));
+    } catch (e) {
+      if (tafsirBtn) tafsirBtn.href = 'quran/index.html?surah=94&ayah=6';
+      dailyAyahState.globalNumber = null;
+      console.warn('Daily ayah could not be loaded:', e);
+    }
+  };
+  // ---------------------------
+  // Daily hadith (reuse existing ThaqalaynAPI pattern from previous homepage)
+  // ---------------------------
+  var HADITH_URL = 'https://raw.githubusercontent.com/MohammedArab1/ThaqalaynAPI/refs/heads/main/V2/ThaqalaynData/allBooks.json';
+
+  function dailyIndex(total) {
+    if (!total || total <= 0) return 0;
+    var now = new Date();
+    var idx = dayOfYear(now) + (now.getFullYear() * 367);
+    return idx % total;
+  }
+
+  function cleanText(str) {
+    return String(str || '').trim();
+  }
+
+  async function loadDailyHadith() {
+    var arEl = document.getElementById('hadithArabic');
+    var enEl = document.getElementById('hadithEnglish');
+    var srcEl = document.getElementById('hadithSource');
+    if (!arEl || !enEl || !srcEl) return;
+
+    try {
+      var res = await fetch(HADITH_URL);
+      if (!res.ok) throw new Error('Hadith fetch failed');
+      var data = await res.json();
+      if (!Array.isArray(data) || !data.length) throw new Error('Unexpected hadith response');
+
+      // Try a few deterministic offsets to avoid empty entries.
+      var base = dailyIndex(data.length);
+      var h = null;
+      for (var i = 0; i < 40; i++) {
+        var candidate = data[(base + i) % data.length];
+        var englishCandidate = cleanText(candidate && (candidate.thaqalaynMatn || candidate.englishText));
+        if (englishCandidate) { h = candidate; break; }
+      }
+      if (!h) h = data[base];
+
+      var arabic = cleanText(h.arabicText);
+      var english = cleanText(h.thaqalaynMatn) || cleanText(h.englishText);
+      var refParts = [];
+      if (h.book) refParts.push(h.book);
+      if (h.volume) refParts.push('Vol ' + h.volume);
+      if (h.category) refParts.push(h.category);
+      if (h.chapterInCategoryId) refParts.push(String(h.chapterInCategoryId));
+      if (h.id) refParts.push('#' + h.id);
+      var ref = refParts.join(' \u2022 ');
+
+      arEl.textContent = arabic || 'حديث اليوم';
+      enEl.textContent = english ? ('\u201C' + english + '\u201D') : 'Open the Hadith collections to explore narrations from the Ahlulbayt (a.s.).';
+      srcEl.textContent = ref;
+    } catch (e) {
+      arEl.textContent = 'حديث اليوم';
+      enEl.textContent = 'Visit the Hadith collections to explore authentic narrations.';
+      srcEl.textContent = '';
+      console.warn('Daily hadith could not be loaded:', e);
+    }
+  }
+
+  // ---------------------------
+  // Init
+  // ---------------------------
+  document.addEventListener('DOMContentLoaded', function () {
+    loadLastRead();
+    setupAyahAudio();
+    loadDailyAyah();
+    loadDailyHadith();
+  });
+})();
+</script>
+</body>
+</html>
+
